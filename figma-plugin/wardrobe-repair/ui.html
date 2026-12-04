@@ -9,6 +9,7 @@
 <p><input id="sheet" type="file" accept="image/png"></p>
 <button id="replace" disabled>修复交互并替换六套装扮</button>
 <button id="repair-parent">只修复返回上一级</button>
+<button id="sync-motion">同步核心过渡</button>
 <p id="status" role="status"></p>
 <script>
   const sheet = document.getElementById('sheet');
@@ -19,6 +20,12 @@
     parentOnly.disabled = true;
     status.textContent = '正在修复页面返回目标…';
     parent.postMessage({ pluginMessage: { type: 'repair-parent' } }, '*');
+  };
+  const syncMotion = document.getElementById('sync-motion');
+  syncMotion.onclick = () => {
+    syncMotion.disabled = true;
+    status.textContent = '正在同步原型过渡…';
+    parent.postMessage({ pluginMessage: { type: 'sync-motion' } }, '*');
   };
   sheet.onchange = () => { replace.disabled = !sheet.files.length; };
   replace.onclick = async () => {
@@ -31,6 +38,7 @@
     if (!data?.pluginMessage) return;
     status.textContent = data.pluginMessage.text;
     parentOnly.disabled = false;
+    syncMotion.disabled = false;
     replace.disabled = !sheet.files.length;
   };
 </script>

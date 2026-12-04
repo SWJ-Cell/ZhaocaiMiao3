@@ -332,10 +332,55 @@ async function repairParentNavigation() {
   return { screens: matches.length, buttons: clicks, edges: drags, parent: parent.id };
 }
 
-figma.showUI(__html__,{width:380,height:245});
+async function syncPrototypeMotion() {
+  const ns = 'zhaocai33pages';
+  const section = await figma.getNodeByIdAsync('53:542');
+  if(section?.type!=='SECTION')throw Error('请在招财喵 3.3 原设计文件中运行。');
+  const frames=section.children.filter(node=>node.type==='FRAME');
+  const routes=new Map(frames.map(frame=>[frame.id,frame.getSharedPluginData(ns,'screen')]));
+  const tabs=new Set(['home','budget','goal','planet','profile']);
+  const timings={
+    'p33-fit-card':{type:'SMART_ANIMATE',duration:.35},
+    'p33-lamp':{type:'SMART_ANIMATE',duration:.39},
+    tabs:{type:'DISSOLVE',duration:.26}
+  };
+  let links=0;
+  for(const frame of frames){
+    const isTab=tabs.has(routes.get(frame.id));
+    for(const node of frame.findAll(node=>
+      node.name==='p33-fit-card'||node.name==='p33-lamp'||(isTab&&node.parent?.name==='nav')
+    )){
+      if(!('reactions' in node)||!node.reactions.length)continue;
+      const timing=timings[node.name]??timings.tabs;
+      let changed=0;
+      const reactions=node.reactions.map(reaction=>{
+        if(reaction.trigger.type!=='ON_CLICK')return reaction;
+        const actions=(reaction.actions??[]).map(action=>{
+          if(action.type!=='NODE'||action.navigation!=='NAVIGATE')return action;
+          if(timing===timings.tabs&&!tabs.has(routes.get(action.destinationId)))return action;
+          changed++;
+          return {...action,transition:{...timing,easing:{type:'EASE_OUT'}}};
+        });
+        return {...reaction,actions};
+      });
+      if(changed){
+        await node.setReactionsAsync(reactions);
+        links+=changed;
+      }
+    }
+  }
+  return links;
+}
+
+figma.showUI(__html__,{width:380,height:295});
 figma.ui.onmessage=async message=>{
-  if(message.type!=='replace'&&message.type!=='repair-parent')return;
+  if(!['replace','repair-parent','sync-motion'].includes(message.type))return;
   try {
+    if(message.type==='sync-motion'){
+      const links=await syncPrototypeMotion();
+      figma.ui.postMessage({text:'已同步 '+links+' 条点击过渡。'});
+      return;
+    }
     if(message.type==='repair-parent'){
       const back=await repairParentNavigation();
       figma.ui.postMessage({text:'已修复 '+back.buttons+' 个返回按钮、'+back.edges+' 个边缘返回区域，统一返回「我的」。'});

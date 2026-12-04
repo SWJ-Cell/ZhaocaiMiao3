@@ -29,6 +29,7 @@ def build():
     html = html.replace("trail.push([old,oldArg,month,day]);", "if (!sameNavigationLevel33(old,next)) trail.push([old,oldArg,month,day,$('main')?.scrollTop??0,query,filter,categoryFilter]);")
     html = html.replace("const [previous,id,savedMonth,savedDay]=trail.pop()??[tab,'',currentMonth,today];", "const [previous,id,savedMonth,savedDay,scroll=0,q='',f='all',c='']=trail.pop()??[tab,'',currentMonth,today];")
     html = html.replace("active=previous;context=id;month=savedMonth;day=savedDay;opened='';from=-1;render();", "active=previous;context=id;month=savedMonth;day=savedDay;query=q;filter=f;categoryFilter=c;opened='';from=-1;render();$('main').scrollTop=scroll;")
+    html = html.replace("if(suppressClick){event.preventDefault();", "if(suppressClick&&event.detail!==0){event.preventDefault();")
     html = html.replace("</head>", "<style>" + styles + "</style></head>", 1)
     html = html.replace("</body>", "<script>" + script + "</script></body>", 1)
     return html

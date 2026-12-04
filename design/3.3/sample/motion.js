@@ -93,7 +93,6 @@ only=action=>{
   roll34(lastSaved34.before,data.limit-spending(),$('[data-j34-balance]'));
   lastSaved34=null;
  }
- if(action==='s33:lamp'&&motion34())$('.p33-room')?.animate([{opacity:.78},{opacity:1}],{duration:330});
 };
 let entryOrigin34;
 const originalOpen34=openEntry;
@@ -127,7 +126,7 @@ let previewWear34=null;
 function hoverWear34(button){
  if(!button||active!=='wardrobe')return;
  const id=button.dataset.action.split(':').at(-1);
- if(!Object.hasOwn(sample33Outfits,id))return;
+ if(!Object.hasOwn(sample33Outfits,id)||id===lookDraft33().wear)return;
  const mirror=$('.p33-mirror .s33-art');if(!mirror)return;
  const title=$('.p33-wardcopy h2'),label=$('.p33-wardcopy small');
  if(!previewWear34)previewWear34={original:mirror.outerHTML,title:title?.textContent,label:label?.textContent};
@@ -155,4 +154,133 @@ app.addEventListener('pointerover',e=>{
 app.addEventListener('pointerout',e=>{const b=e.target.closest('.p33-fit-card');if(b&&!b.contains(e.relatedTarget))endWear34();});
 app.addEventListener('click',e=>{if(e.target.closest('.p33-fit-card'))endWear34();},true);
 __UI_CAPTURE__.full33.push(frame33('book-tools','账本工具'));
+
+const motionEase34='cubic-bezier(.22,.78,.27,1)';
+function move34(node,name,frames,options){
+ if(!node||!motion34()||typeof node.animate!=='function')return;
+ for(const running of node.getAnimations())if(running.id===name)running.cancel();
+ const motion=node.animate(frames,options);
+ motion.id=name;
+ return motion;
+}
+
+const transitionRender34=render;
+render=(keep=false)=>{
+ const prior=app.dataset.screen;
+ const direction=from;
+ transitionRender34(keep);
+ if(!motion34()||!prior||prior===active)return;
+ const primary=tabs.indexOf(active),previousTab=tabs.indexOf(prior);
+ const forward=primary>=0&&previousTab>=0?Math.sign(primary-previousTab):direction||1;
+ if($('main').classList.contains('enter'))$('main').classList.remove('enter');
+ const guide=intros.includes(active)&&intros.includes(prior);
+ const content=[...$('main').children].slice(0,4);
+ content.forEach((node,index)=>{
+  move34(node,'section-arrival',[
+   {opacity:.74,transform:`translate3d(${forward*(guide?19:14)}px,${guide?0:4}px,0)`},
+   {opacity:1,transform:'none'}
+  ],{duration:guide?330:275,delay:guide?index*26:index*18,easing:motionEase34,fill:'backwards'});
+ });
+ if(primary>=0&&previousTab>=0){
+  const selected=$(".nav [aria-current='page']");
+  const highlight=document.createElement('span');
+  highlight.className='j34-nav-indicator';
+  highlight.ariaHidden='true';
+  selected?.prepend(highlight);
+  const distance=(previousTab-primary)*(selected?.offsetWidth??0);
+  move34(highlight,'nav-indicator',[
+   {transform:`translateX(${distance}px) scaleX(.93)`},{transform:'translateX(0)'}
+  ],{duration:290,easing:motionEase34});
+  move34(selected?.querySelector('svg'),'nav-bounce',[
+   {transform:'translateY(0) scale(.93)'},{transform:'translateY(-5px) scale(1.08)',offset:.47},{transform:'none'}
+  ],{duration:330,easing:motionEase34});
+ }
+};
+// Tap targets settle immediately when the next gesture begins.
+app.addEventListener('pointerdown',()=>{
+ for(const animation of app.getAnimations?.({subtree:true})??[]){
+  if(['section-arrival','nav-indicator','nav-bounce'].includes(animation.id))animation.cancel();
+ }
+},true);
+
+function mirrorChange34(previous){
+ const mirror=$('.p33-mirror');
+ const next=mirror?.querySelector('.s33-art');
+ if(!next||!motion34())return;
+ if(previous){
+  previous.classList.remove('s33-art','s33-costume');
+  previous.classList.add('j34-outgoing-look');
+  mirror.prepend(previous);
+  const fade=move34(previous,'outgoing-look',[
+   {opacity:.65,transform:'scale(1)'},{opacity:0,transform:'translateX(-7px) scale(.91)'}
+  ],{duration:185,easing:'ease-out'});
+  if(fade)fade.finished.then(()=>previous.remove(),()=>previous.remove());
+  else previous.remove();
+ }
+ move34(next,'costume-swap',[
+  {opacity:.23,transform:'translateY(9px) scale(.91) rotate(-3deg)'},
+  {opacity:1,transform:'translateY(-5px) scale(1.04)',offset:.58},
+  {opacity:1,transform:'none'}
+ ],{duration:380,easing:motionEase34});
+ const light=document.createElement('span');
+ light.className='j34-mirror-light';
+ light.ariaHidden='true';
+ mirror.append(light);
+ move34(light,'mirror-shine',[
+  {opacity:0,transform:'translateX(-135%) skewX(-22deg)'},
+  {opacity:.67,offset:.42},{opacity:0,transform:'translateX(135%) skewX(-22deg)'}
+ ],{duration:440,easing:motionEase34})?.finished.then(()=>light.remove(),()=>light.remove());
+}
+
+function roomReaction34(){
+ const room=$('.p33-room');
+ const pet=room?.querySelector('.p33-roomcat');
+ if(!pet)return;
+ room.querySelector('.j34-pet-reply')?.remove();
+ const reply=document.createElement('span');
+ reply.className='j34-pet-reply';
+ reply.setAttribute('role','status');
+ reply.textContent=room.classList.contains('lit')?'喵！星灯真暖和。':'喵～摸摸头。';
+ room.append(reply);
+ move34(pet?.querySelector('.s33-art'),'pet-greeting',[
+  {transform:'scale(1)'},{transform:'translateY(-7px) rotate(-5deg) scale(1.04)'},{transform:'rotate(2deg)'},{transform:'none'}
+ ],{duration:490,easing:motionEase34});
+ move34(reply,'pet-reply',[
+  {opacity:0,transform:'translate(-50%,7px) scale(.9)'},{opacity:1,transform:'translate(-50%,0) scale(1)'}
+ ],{duration:210,easing:motionEase34});
+ setTimeout(()=>reply.remove(),2200);
+}
+
+const motionAction34=only;
+only=action=>{
+ const prior=active;
+ const selected=prior==='wardrobe'?lookDraft33().wear:story33.wear;
+ const previous=prior==='wardrobe'&&action.startsWith('s33:try:')&&motion34()
+  ?$('.p33-mirror .s33-art')?.cloneNode(true):null;
+ if(action==='s33:room-pet'){roomReaction34();return;}
+ motionAction34(action);
+ if(!motion34()||active!==prior)return;
+ if(prior==='wardrobe'&&action.startsWith('s33:try:')&&lookDraft33().wear!==selected)mirrorChange34(previous);
+ if(prior==='guide4'&&action.startsWith('s33:demoWear:')&&story33.wear!==selected){
+  move34($('.p33-fitting-stage .s33-art'),'guide-costume',[
+   {opacity:.38,transform:'translateY(10px) scale(.91)'},{transform:'translateY(-4px) scale(1.04)'},{opacity:1,transform:'none'}
+  ],{duration:360,easing:motionEase34});
+ }
+ if(action==='s33:lamp'){
+  const lamp=$('.p33-lamp');
+  move34(lamp,'lamp-swing',[
+   {transform:'rotate(-10deg)'},{transform:'rotate(8deg)'},{transform:'rotate(-4deg)'},{transform:'none'}
+  ],{duration:450,easing:motionEase34});
+  if($('.p33-room')?.classList.contains('lit'))move34(lamp,'lamp-glow',[
+   {boxShadow:'0 0 0 0 #ffe182b3'},{boxShadow:'0 0 28px 17px #ffd86a00'}
+  ],{duration:650,easing:'ease-out'});
+ }
+ if(action.startsWith('s33:room:'))move34($('.p33-room'),'room-arrival',[
+  {opacity:.62,transform:'translateY(8px) scale(.98)'},{opacity:1,transform:'none'}
+ ],{duration:310,easing:motionEase34});
+ if(action==='full33:checkin')move34($('.p33-stamp'),'checkin-stamp',[
+  {opacity:.36,transform:'translateY(-9px) rotate(-9deg) scale(1.25)'},{transform:'rotate(3deg) scale(.96)'},{opacity:1,transform:'none'}
+ ],{duration:420,easing:motionEase34});
+};
+
 render();

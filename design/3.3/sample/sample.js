@@ -98,7 +98,7 @@ screens.wardrobe=()=>{
 screens.house=()=>{
  const p=read33(),on=Boolean(p.lamps[p.room]);
  return `<div class="p33-housetitle"><div><p>圆团的住处</p><h2>${sample33Rooms[p.room]}</h2></div><span>元宝 ${data.coins}</span></div>
- <section class="p33-room ${p.room} ${on?'lit':''}">${roomSvg33(p.room)}<div class="p33-roomcat">${cat33(p.wear)}</div>
+ <section class="p33-room ${p.room} ${on?'lit':''}">${roomSvg33(p.room)}<button type="button" class="p33-roomcat" data-action="s33:room-pet" aria-label="摸摸小屋里的圆团">${cat33(p.wear)}</button>
  ${pick33('<span class="p33-sr">'+(on?'关星灯':'开星灯')+'</span>','lamp','p33-lamp')}${pick33('<span class="p33-sr">翻阅小屋手账</span>','notebook','p33-notebook')}</section>
  <p class="p33-house-status" role="status">${on?'星灯亮着':'星灯关着'} · ${p.notes?'翻阅手账 '+p.notes+' 次':'试试星灯和桌上的手账'}</p>
  <div class="p33-inline">${Object.entries(sample33Rooms).map(([id,label])=>pick33(label,'room:'+id,p.room===id?'p33-selected':'p33-soft')).join('')}${nav('衣帽间','wardrobe','p33-cta')}</div>
