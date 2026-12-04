@@ -34,3 +34,27 @@ python -m http.server 3000
 安装 Node Playwright 和 Chromium 后，在服务器运行时执行 `node tests/smoke.cjs`。可用 `CHROMIUM_PATH` 指定 Chromium，用 `ZCM_URL` 指定 HTML 原型地址。测试使用 402 × 874，覆盖鼠标与 Chromium 模拟触摸、账本联动、撤销、卡片横滚、预算纵滚、详情边缘返回、月切换、收藏、挑战、愿望、备份和恢复。
 
 截图已经逐屏复核并修正网格拉伸、主操作比例和插画位置。Figma 画布已截图复核，服务端确认 47 个高保真画板、14 个低保真画板、289 条点击反应和 59 条拖动反应，连线目标无缺失。Figma 客户端播放和 iPhone 17 实机 Safari 仍需验收。
+
+## 3.3 参考图版
+
+[进入统一 Figma 演示](https://www.figma.com/proto/OZnVU78LueSnYazDZA95f9?node-id=53-543) · [查看可编辑设计分区](https://www.figma.com/design/OZnVU78LueSnYazDZA95f9?node-id=53-542) · [HTML 单文件及逐屏截图](https://github.com/SWJ-Cell/ZhaocaiMiao3/tree/review/3.3-reference-screens/shots/3.3-reference-review)
+
+- 正式分区沿用既有画板，旧版分区仍可访问。62 个既有状态替换为原生图层，新增入账后的日历、预算和魔法装扮小屋。验收用的空账单、超支、空收藏和金额校验通过同分区的边界状态板查看。
+- Figma 的记账为预设演示。收据示例为食堂午饭 ¥12.00，成功页可进入新增账单后的日期列表与余额 ¥1,876.80 的预算。紫色魔法装扮试穿可进入小屋预览。HTML 中金额、日期贴纸、预算和保存的装扮来自同一份本地状态。
+- Figma 实际截图确认预算入账后为 ¥123.20 和 6.2%。对照图中的财务卡渐变仍需补入。账单、票据、日历、预算、衣帽间、试穿和小屋沿用原参考构图及独立矢量，画面细节仍有差异。
+- 现有素材主要沿用六套样板装扮。36 套装扮、60 个原创图标、24 个独立场景、12 种表情、16 种动作、全套低保真及每个控件的交互动效还未验收。未执行真机 Safari 或全量 Figma 播放验收。
+
+### 构建与可复核结果
+
+```sh
+python design/3.3/build_sample.py
+python gen_online.py
+node --check figma-plugin/reference-motion/code.js
+python -m http.server 3036
+```
+
+使用 Chromium 与 Playwright 运行 `ZCM_URL=http://127.0.0.1:3036/app/ node tests/motion-33.cjs`。已覆盖实际保存、日历贴纸、账单余额、预算、鼠标悬停、保存穿搭和小屋开灯。
+
+### Figma Dev Plugin 补充
+
+Figma Starter 的 MCP 调用达到上限后，财务卡渐变和快速记账的原生悬停、95% 按压状态留在 `figma-plugin/reference-motion/`。旧版离线导入插件仍可单独使用。在可编辑的 Figma 桌面版中，通过「插件 → 开发 → 从清单导入插件」选择该目录下的 `manifest.json`，选中正式分区的「账单」画板再运行。补充插件已通过 JavaScript 语法检查，尚未在 Figma 桌面版实际运行。

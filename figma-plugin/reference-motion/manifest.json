@@ -1,0 +1,9 @@
+{
+  "name": "招财喵 3.3 · 快速记账组件",
+  "api": "1.0.0",
+  "main": "code.js",
+  "editorType": ["figma"],
+  "networkAccess": {
+    "allowedDomains": ["none"]
+  }
+}

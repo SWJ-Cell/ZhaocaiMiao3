@@ -9,17 +9,19 @@ SRC = DESIGN / "sample"
 def build():
     """Compose the new default entry from the preserved 3.0 source."""
     html = (REPO / "app/index-30.html").read_text(encoding="utf-8")
-    styles = "\n".join((SRC / f).read_text(encoding="utf-8") for f in ("sample.css", "full.css", "motion.css"))
+    styles = "\n".join((SRC / f).read_text(encoding="utf-8") for f in ("sample.css", "full.css", "motion.css", "reference.css"))
     data = json.loads((DESIGN / "specimens.json").read_text(encoding="utf-8"))
     assets = {
         kind: {p.stem: p.read_text(encoding="utf-8") for p in (DESIGN / kind).glob("*.svg")}
         for kind in ("icons", "ip", "outfits")
     }
     assets["rooms"] = {key: (SRC / file).read_text(encoding="utf-8") for key,file in {"sun":"room.svg","dream":"room-dream.svg"}.items()}
+    assets["referenceRoom"] = (SRC / "room-reference.svg").read_text(encoding="utf-8")
     assets["variants"] = data["outfits"]
-    script = "\n".join((SRC / f).read_text(encoding="utf-8") for f in ("sample.js", "full.js", "motion.js"))
+    script = "\n".join((SRC / f).read_text(encoding="utf-8") for f in ("sample.js", "full.js", "motion.js", "reference.js"))
     script = "const art33=" + json.dumps(assets, ensure_ascii=False, separators=(",", ":")) + ";\n" + script
     html = html.replace("const art=", "let art=", 1)
+    html = html.replace("const rowBills=", "let rowBills=", 1)
     html = html.replace("commit(d=>Object.assign(d,next))", "commit(d=>{delete d.look32;delete d.look33;delete d.tools33;Object.assign(d,next);})", 1)
     html = html.replace("!['splash','guide1','guide2','guide3','setup'].includes(next)", "!intros.includes(next)")
     html = html.replace("trail.push([old,oldArg,month,day]);", "trail.push([old,oldArg,month,day,$('main')?.scrollTop??0,query,filter,categoryFilter]);")
