@@ -230,22 +230,27 @@ function playPages34(snapshot,reverse,tabSwitch,guide,primary,previousTab){
  app.append(host);
  for(const [node,y,x] of snapshot.scroll){node.scrollTop=y;node.scrollLeft=x;}
  app.classList.add('j34-page-transition');
- const duration=tabSwitch?320:guide?360:370;
- const options={duration,easing:'cubic-bezier(.25,.68,.22,1)',fill:'both'};
+ const duration=tabSwitch?300:guide?370:340;
+ const options={duration,fill:'both'};
  const sign=reverse?-1:1;
- const distance=tabSwitch?38:100;
- const fromX=reverse&&!tabSwitch?-23:sign*distance;
- const toX=reverse&&!tabSwitch?100:-sign*(tabSwitch?23:26);
- const slide=(x,scale=1)=>`translate3d(${x}%,0,0) scale(${scale})`;
+ const distance=tabSwitch?26:guide?58:44;
+ const slide=x=>`translate3d(${x}px,0,0)`;
+ const depart=-sign*(tabSwitch?14:guide?24:20);
+ // Let the old surface start moving before the destination becomes readable.
+ // Small travel and a shared overlap keep the view anchored to the phone.
  const animations=[
   move34(host,'page-exit',[
-   {transform:slide(0),opacity:1},
-   {transform:slide(toX,reverse&&!tabSwitch?1:.98),opacity:reverse&&!tabSwitch?1:.72}
+   {transform:slide(0),opacity:1,easing:'cubic-bezier(.35,0,.52,1)'},
+   {transform:slide(depart*.6),opacity:.54,offset:.23,easing:'cubic-bezier(.2,.08,.4,1)'},
+   {transform:slide(depart),opacity:0,offset:.45},
+   {transform:slide(depart),opacity:0}
   ],options)
  ];
  for(const surface of app.querySelectorAll(':scope > .head, :scope > main')){
   animations.push(move34(surface,'page-enter',[
-   {transform:slide(fromX),opacity:tabSwitch?.55:1},
+   {transform:slide(sign*distance),opacity:0,easing:'cubic-bezier(.4,0,.6,1)'},
+   {transform:slide(sign*distance*.76),opacity:.04,offset:.23,easing:'cubic-bezier(.2,.29,.25,1)'},
+   {transform:slide(sign*distance*.17),opacity:.9,offset:.62,easing:'ease-out'},
    {transform:slide(0),opacity:1}
   ],options));
  }
@@ -278,8 +283,11 @@ render=(keep=false)=>{
   playPages34(snapshot,reverse,tabSwitch,guide,primary,previousTab);
  });
 };
-// Interrupt the presentation layer while leaving the destination interactive.
-app.addEventListener('pointerdown',dismissPage34,true);
+// Finish a moving page once a swipe has locked. Ordinary taps retain their
+// hit target between pointerdown and click.
+app.addEventListener('pointermove',()=>{
+ if(gesture?.locked)dismissPage34();
+});
 
 function mirrorChange34(previous){
  const mirror=$('.p33-mirror');

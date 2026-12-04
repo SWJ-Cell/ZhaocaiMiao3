@@ -355,20 +355,20 @@ async function syncPageTransitions() {
         const actions=(reaction.actions??[]).map(action=>{
           if(action.type!=='NODE'||action.navigation!=='NAVIGATE')return action;
           const to=routes.get(action.destinationId);
-          let key,direction;
+          let key;
           if(node.parent?.name==='nav'&&tabs.includes(from)&&tabs.includes(to)&&from!==to){
-            key='tabs';direction=tabs.indexOf(to)>tabs.indexOf(from)?'LEFT':'RIGHT';
+            key='tabs';
           }else if(step(from)>=0&&step(to)>=0&&step(from)!==step(to)){
-            key='story';direction=step(to)>step(from)?'LEFT':'RIGHT';
+            key='story';
           }else if(node.name==='‹'&&from!==to){
-            key='return';direction='RIGHT';
+            key='return';
           }else if(details.has(to)&&from!==to&&node.name!=='p33-fit-card'&&node.name!=='p33-lamp'){
-            key='detail';direction='LEFT';
+            key='detail';
           }
           if(!key)return action;
           changed.push(key);
-          const transition={type:'PUSH',direction,matchLayers:key==='tabs',
-            duration:key==='tabs'?.32:.36,easing:{type:'EASE_OUT'}};
+          const transition={type:'DISSOLVE',duration:key==='story'?.34:.29,
+            easing:{type:'EASE_IN_AND_OUT'}};
           return {...action,transition};
         });
         return {...reaction,actions};
@@ -429,7 +429,7 @@ figma.ui.onmessage=async message=>{
       await syncPrototypeMotion();
       const pages=await syncPageTransitions();
       const total=Object.values(pages).reduce((sum,count)=>sum+count,0);
-      figma.ui.postMessage({text:'已同步 '+total+' 条页面推入和返回过渡。'});
+      figma.ui.postMessage({text:'已同步 '+total+' 条页面淡入淡出过渡。'});
       return;
     }
     if(message.type==='repair-parent'){
