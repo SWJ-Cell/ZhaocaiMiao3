@@ -1,0 +1,19 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>招财喵 3.3 · 视觉基础</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#39294f;background:#fffdf6;font:16px/1.5 "Noto Sans CJK SC","PingFang SC",sans-serif}main{max-width:1410px;margin:auto;padding:48px 50px}header{display:flex;gap:20px;justify-content:space-between;align-items:end;border-bottom:2px solid #39294f;padding-bottom:21px}h1,h2,p{margin:0}h1{font-size:46px;line-height:1.2;letter-spacing:-2px}small{font-size:13px;color:#67577b}.eyebrow{font-size:14px;font-weight:800;margin-bottom:10px}h2{font-size:29px;margin:29px 0 12px}h3{font-size:21px;margin:0}.row{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}.direction{padding:16px 17px;border:1.5px solid #39294f;border-radius:28px}.direction img{display:block;height:217px;width:100%;object-fit:contain}.details{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.direction p{font-size:14px;margin-top:5px}.costumes{display:grid;grid-template-columns:repeat(6,1fr);gap:9px}.costume{border:1.5px solid #39294f;border-radius:21px;padding:8px 8px 11px;text-align:center}.costume img{height:142px;width:100%;object-fit:contain;display:block}.costume h3{font-size:17px}.costume small{font-size:12px}.bottom{display:grid;grid-template-columns:1.1fr 1fr;gap:31px}.swatches,.icons{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.swatch{border:1px solid #39294f;padding:10px 9px;border-radius:14px;min-height:52px;font-size:13px;font-weight:750}.swatch span{font-family:monospace;font-weight:500;display:block}.icons{grid-template-columns:repeat(6,1fr)}.icon{border:1px solid #ded5ec;border-radius:14px;min-height:72px;display:grid;place-content:center;justify-items:center;font-size:11px;white-space:nowrap}.icon img{width:32px;height:32px}.foot{margin-top:17px;color:#67577b;font-size:13px} @media(max-width:760px){main{padding:26px 18px}.row{grid-template-columns:1fr}.costumes{grid-template-columns:repeat(3,1fr)}.bottom{grid-template-columns:1fr}header{align-items:start;flex-direction:column}}
+</style><main>
+<header><div><p class="eyebrow">第一阶段　角色与资产方向验收</p><h1>招财喵 3.3</h1></div><p>圆润线条 · 纯色叠搭 · 清晰表情</p></header>
+<h2>三种黑猫造型</h2><div class="row" id="directions"></div>
+<h2>六套装扮 <small>以 A 圆团为绘制母版，供并排验收</small></h2><div class="costumes" id="outfits"></div>
+<div class="bottom"><section><h2>色彩规范</h2><div class="swatches" id="palette"></div></section><section><h2>原创图标样板</h2><div class="icons" id="icons"></div></section></div>
+<p class="foot">角色描边 4.2 / 256 · 统一圆角与圆端 · 图标 2.05 / 36 · 财务文字使用深紫墨</p>
+</main>
+<script>
+fetch('specimens.json').then(r=>{if(!r.ok)throw Error('加载资产目录失败');return r.json();}).then(d=>{
+ document.querySelector('#directions').innerHTML=d.directions.map(([id,name,copy,color])=>'<article class="direction" style="background:'+color+'"><img src="ip/'+id+'.svg" alt="'+name+'"><h3>'+name+'</h3><p>'+copy+'</p></article>').join('');
+ document.querySelector('#outfits').innerHTML=d.outfits.map(([id,name,copy,color])=>'<article class="costume" style="background:'+color+'"><img src="outfits/'+id+'.svg" alt="'+name+'"><h3>'+name+'</h3><small>'+copy+'</small></article>').join('');
+ document.querySelector('#palette').innerHTML=d.palette.map(([name,color])=>'<div class="swatch" style="background:'+color+';color:'+(color==='#39294F'||color==='#514961'?'#FFFDF6':'#39294F')+'">'+name+'<span>'+color+'</span></div>').join('');
+ document.querySelector('#icons').innerHTML=d.icons.map(([id,name])=>'<div class="icon"><img src="icons/'+id+'.svg" alt=""><span>'+name+'</span></div>').join('');
+}).catch(error=>{document.querySelector('#directions').textContent=error.message;});
+</script></html>
