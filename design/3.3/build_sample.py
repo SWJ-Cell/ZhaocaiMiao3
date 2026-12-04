@@ -10,7 +10,7 @@ SRC = DESIGN / "sample"
 def build():
     """Compose the new default entry from the preserved 3.0 source."""
     html = (REPO / "app/index-30.html").read_text(encoding="utf-8")
-    styles = "\n".join((SRC / f).read_text(encoding="utf-8") for f in ("sample.css", "full.css", "motion.css", "reference.css"))
+    styles = "\n".join((SRC / f).read_text(encoding="utf-8") for f in ("sample.css", "full.css", "motion.css", "reference.css", "campus.css"))
     data = json.loads((DESIGN / "specimens.json").read_text(encoding="utf-8"))
     assets = {
         kind: {p.stem: p.read_text(encoding="utf-8") for p in (DESIGN / kind).glob("*.svg")}
@@ -22,8 +22,11 @@ def build():
     assets["coverScene"] = (SRC / "assets/cover-decoration.svg").read_text(encoding="utf-8")
     assets["coverMascot"] = base64.b64encode((SRC / "assets/cover-mascot.webp").read_bytes()).decode("ascii")
     assets["variants"] = data["outfits"]
-    script = "\n".join((SRC / f).read_text(encoding="utf-8") for f in ("sample.js", "full.js", "motion.js", "reference.js"))
+    script = "\n".join((SRC / f).read_text(encoding="utf-8") for f in ("sample.js", "full.js", "motion.js", "reference.js", "campus.js"))
     script = "const art33=" + json.dumps(assets, ensure_ascii=False, separators=(",", ":")) + ";\n" + script
+    html = html.replace("function openEntry(id=''){", "function openEntry(id='', preset){", 1)
+    html = html.replace(" entry={id,draft,original", " if(!id&&preset)Object.assign(draft,preset);\n entry={id,draft,original", 1)
+    html = html.replace("cents:310000,date:today", "cents:120000,date:today", 1)
     html = html.replace("const art=", "let art=", 1)
     html = html.replace("const rowBills=", "let rowBills=", 1)
     html = html.replace("commit(d=>Object.assign(d,next))", "commit(d=>{delete d.look32;delete d.look33;delete d.tools33;Object.assign(d,next);})", 1)

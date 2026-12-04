@@ -58,3 +58,13 @@ python -m http.server 3036
 ### Figma Dev Plugin 补充
 
 Figma Starter 的 MCP 调用达到上限后，财务卡渐变和快速记账的原生悬停、95% 按压状态留在 `figma-plugin/reference-motion/`。旧版离线导入插件仍可单独使用。在可编辑的 Figma 桌面版中，通过「插件 → 开发 → 从清单导入插件」选择该目录下的 `manifest.json`，选中正式分区的「账单」画板再运行。补充插件已通过 JavaScript 语法检查，尚未在 Figma 桌面版实际运行。
+
+## 3.3 校园记账体验
+
+[从 Figma 账单首页进入示例](https://www.figma.com/proto/OZnVU78LueSnYazDZA95f9?node-id=53-987) · [查看校园账本画板](https://www.figma.com/design/OZnVU78LueSnYazDZA95f9?node-id=107-1365)
+
+HTML 原型的食堂、奶茶和公交按钮预填账户、备注和分类，确认保存才入账。首页和预算使用同一个生活费周期计算日均额度。到账日默认每月 1 日，可调为 1–28 日。原月度分类预算仍按自然月统计。已超出的分类会显示建议减少的后续日均支出。
+
+旅行纪念物从实际存入推导。已保存的愿望不会重置。新示例账本自 24% 开始，便于演示首次存入后解锁。宿舍 AA 将本人份额在同一保存操作中计入餐饮账单，室友收款状态可逐人编辑，收齐即为结清。分摊移除后保留独立账单，原有分摊记录按其已收人数兼容显示。
+
+Figma 提供预设样例画板，日期、币值计算、存入和收款持久化由 HTML 实现。执行 `node tests/campus-flow.cjs` 可复核快捷入账、预算更新、两个里程碑、室友结清及重新加载后的数据。

@@ -80,6 +80,8 @@ function isTools33(t){
  const max=Array.isArray;
  return t&&['classic','lilac','apple','berry'].includes(t.theme)
  &&max(t.splits)&&t.splits.length<=100&&t.splits.every(x=>x&&typeof x.name==='string'&&x.name.length<=44&&typeof x.id==='string'&&Number.isSafeInteger(x.cents)&&x.cents>0&&Number.isInteger(x.people)&&x.people>=2&&x.people<=30&&Number.isInteger(x.paid)&&x.paid>=0&&x.paid<=x.people-1)
+ &&(!Object.hasOwn(t,'allowanceDay')||Number.isInteger(t.allowanceDay)&&t.allowanceDay>=1&&t.allowanceDay<=28)
+ &&t.splits.every(validSplitCampus33)
  &&max(t.templates)&&t.templates.length<=32&&t.templates.every(x=>x&&typeof x.id==='string'&&typeof x.name==='string'&&x.name.length<=24&&Number.isInteger(x.amount)&&x.amount>=100&&x.amount<=999999999&&Number.isInteger(x.cat)&&x.cat>=0&&x.cat<categories.out.length)
  &&max(t.checkins)&&t.checkins.length<=2000&&t.checkins.every(x=>typeof x==='string'&&/^\d{4}-\d\d-\d\d$/.test(x))&&new Set(t.checkins).size===t.checkins.length
  &&max(t.feedback)&&t.feedback.length<=100&&t.feedback.every(x=>typeof x==='string'&&x.length<=400);
@@ -87,15 +89,6 @@ function isTools33(t){
 if(Object.hasOwn(data,'tools33')&&!isTools33(data.tools33))delete data.tools33;
 const newFullId33=()=>globalThis.crypto?.randomUUID?.()??Date.now().toString(36)+Math.random().toString(36).slice(2);
 const localForm33=(id,fields,label)=>`<form class="form f33-form" data-f33-form="${id}">${fields}<span class="error" role="alert"></span><button class="p33-cta" type="submit">${label}</button></form>`;
-screens.split=()=>{
- const t=toolsState33();
- return section33('宿舍开销 · AA','按人数均分，尾数按分分配。分摊和账单单独记录。','split','sky')+
- localForm33('split',label('开销名称',input('name','',44))+label('总金额',moneyField('amount'))+label('总人数（含付款人）','<input name="people" type="number" min="2" max="30" value="4" required>'),'建立分摊')+
- heading('分摊记录')+(t.splits.length?t.splits.map(x=>{
-  const share=Math.floor(x.cents/x.people),remainder=x.cents%x.people,payer=share+(remainder?1:0),due=x.cents-payer;
-  return `<div class="f33-splitrow"><h3>${esc(x.name)}</h3><p>总计 ${textCurrency33(x.cents)} · ${x.people} 人 · 他人应付 ${textCurrency33(due)}</p><p>每人 ${textCurrency33(share)}${remainder?'；'+remainder+' 人多付 ¥0.01':''} · 已收 ${x.paid}/${x.people-1}</p>${action33('记录一人已付','paid:'+x.id)}${x.paid?action33('撤销一人','unpaid:'+x.id,'p33-text'):''}${action33('删除','deleteSplit:'+x.id,'p33-text')}</div>`;
- }).join(''):'<p class="f33-empty-line">还没有分摊记录。</p>');
-};
 screens.templates=()=>{
  const t=toolsState33();
  return section33('常用账单','套用后进入记账弹层，确认保存才入账。','entry','lemon')+
@@ -138,27 +131,17 @@ only=action=>{
   const value=editor.elements.namedItem('value'),memo=editor.elements.namedItem('memo'),category=editor.elements.namedItem('cat');
   for(const [el,v] of [[value,(tpl.amount/100).toFixed(2)],[memo,tpl.name],[category,categories.out[tpl.cat]]])if(el){el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));}
  }
- if(verb==='paid'||verb==='unpaid'){
-  const record=t.splits.find(x=>x.id===id),next=record?.paid+(verb==='paid'?1:-1);
-  if(!record||next<0||next>=record.people){notify('收款人数已达边界');return;}
-  pushToolsRender33(o=>o.splits.find(x=>x.id===id).paid=next,'已更新收款人数');
- }
- if(verb==='deleteSplit'||verb==='deleteTemplate'){
-  const key=verb==='deleteSplit'?'splits':'templates',record=t[key].find(x=>x.id===id);
+ if(verb==='deleteTemplate'){
+  const key='templates',record=t.templates.find(x=>x.id===id);
   if(record&&upTools33(o=>o[key]=o[key].filter(x=>x.id!==id))){render(true);notify('已删除',()=>upTools33(o=>o[key].push(record)));}
  }
 };
 app.addEventListener('submit',e=>{
  const form=e.target,kind=form.dataset.f33Form;
- if(!kind)return;
+ if(!kind||kind==='split'||kind==='allowance-day')return;
  e.preventDefault();const f=new FormData(form),name=String(f.get('name')??'').trim(),amount=cents(String(f.get('amount')??''));
  const error=message=>form.querySelector('.error').textContent=message;
  let change;
- if(kind==='split'){
-  const people=Number(f.get('people'));
-  if(!name||!Number.isSafeInteger(amount)||amount<1||!Number.isInteger(people)||people<2||people>30)return error('请输入有效名称、金额和 2–30 人。');
-  change=o=>o.splits.unshift({id:newFullId33(),name,cents:amount,people,paid:0});
- }
  if(kind==='template'){
   const cat=categories.out.indexOf(String(f.get('category')));
   if(!name||!Number.isSafeInteger(amount)||amount<100||cat<0)return error('请输入有效名称、分类和至少 1 元的金额。');

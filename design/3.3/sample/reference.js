@@ -20,7 +20,9 @@ const balanceCat35=()=>read33().wear==='berry'?cat33().replace('</svg>','<g tran
 screens.home=()=>{
  const used=spending(),daily=sum(data.bills.filter(b=>b.type==='out'&&b.date===today));
  return `<section class="j34-balance ref35-balance"><small>本月可用</small><strong class="amount" data-j34-balance>${yuan(data.limit-used)}</strong><p>今日支出 ${yuan(daily)}</p><span class="ref35-balance-star">${sparkle33}</span>${balanceCat35()}</section>
+ ${dailyBudgetCampus33()}
  <section class="j34-quick"><span class="ref35-note">${noteArt35}</span><div><strong>快速记账</strong><small>随手记录校园开销</small></div>${btn('<span class="j34-ticket-icon">'+glyph33('entry',20)+'</span> 记一笔','entry','p33-cta','entry')}</section>
+ ${quickCampusButtons33()}
  <div class="j34-links">${nav('搜索账单','search','p33-soft')}${nav('消费日历','calendar','p33-soft')}${nav('更多工具','book-tools','p33-soft')}</div>
  <div class="ref35-ledger-title"><h2>最近账单</h2><div>${noteArt35}${cat33()}</div></div>${dailyRows34(order(data.bills).slice(0,12))||'<p class="f33-empty-line">还没有账单。</p>'}`;
 };
@@ -30,7 +32,9 @@ screens.budget=()=>{
  const used=spending(),left=data.limit-used,pct=Math.max(0,Math.min(100,used/data.limit*100));
  const bill=result?.bill;
  return `<section class="j34-balance ref35-balance"><small>本月可用</small><strong class="amount">${yuan(left)}</strong><p>月度预算　${yuan(data.limit)}</p>${balanceCat35()}</section>
- <section class="ref35-budget-metrics"><div class="ref35-gauge"><svg width="116" height="116" viewBox="0 0 116 116" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="58" cy="58" r="47" fill="#fffafc" stroke="#e7d3f7" stroke-width="10"/><circle cx="58" cy="58" r="47" fill="none" stroke="#a483ea" stroke-width="10" stroke-dasharray="${(pct/100*2*Math.PI*47).toFixed(2)} 295.31" stroke-linecap="round" transform="rotate(-90 58 58)"/></svg><div><small>已支出</small><strong>${pct.toFixed(1)}%</strong></div></div><div>${lines([['已支出',yuan(used)],['剩余预算',yuan(left)]])}<small>${left<0?'已超出预算':'日均可用 '+yuan(Math.floor(left/remainingDays()))}</small></div></section>
+ ${dailyBudgetCampus33()}
+ ${adjustmentCampus33()}
+ <section class="ref35-budget-metrics"><div class="ref35-gauge"><svg width="116" height="116" viewBox="0 0 116 116" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="58" cy="58" r="47" fill="#fffafc" stroke="#e7d3f7" stroke-width="10"/><circle cx="58" cy="58" r="47" fill="none" stroke="#a483ea" stroke-width="10" stroke-dasharray="${(pct/100*2*Math.PI*47).toFixed(2)} 295.31" stroke-linecap="round" transform="rotate(-90 58 58)"/></svg><div><small>已支出</small><strong>${pct.toFixed(1)}%</strong></div></div><div>${lines([['已支出',yuan(used)],['剩余预算',yuan(left)]])}<small>${left<0?'本月已超预算':'按本月自然月统计'}</small></div></section>
  ${heading('分类明细',nav('编辑','limits','p33-soft'))}
  <div class="f33-bars">${categories.out.map((name,i)=>nav(`<div class="line"><span>${stamp34({type:'out',cat:i})}<strong>${name}</strong></span><small>${bill?.type==='out'&&bill.cat===i&&bill.date.startsWith(currentMonth)?'最近记入 '+yuan(bill.cents):risk(spending(i),data.limits[i])}</small></div><small>已支出 ${yuan(spending(i))} / 预算 ${yuan(data.limits[i])}</small>${meter(spending(i),data.limits[i])}`,'category:'+i,'f33-bar-row ref35-category')).join('')}</div>
  ${heading('支出趋势',nav('看报告','report','p33-soft'))}<div class="card">${reportBars()}</div>`;
@@ -82,4 +86,3 @@ renderEntry=()=>{
  const amount=sheet.querySelector('input[name=value]')?.closest('label'),memo=sheet.querySelector('input[name=memo]')?.closest('label');
  if(amount&&memo){sheet.insertBefore(memo,amount);}
 };
-render();

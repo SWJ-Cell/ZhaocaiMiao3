@@ -96,10 +96,10 @@ only=action=>{
 };
 let entryOrigin34;
 const originalOpen34=openEntry;
-openEntry=id=>{
+openEntry=(id,preset)=>{
  const trigger=document.activeElement?.closest('button');
  entryOrigin34=trigger?.getBoundingClientRect();
- try{originalOpen34(id);}finally{entryOrigin34=null;}
+ try{originalOpen34(id,preset);}finally{entryOrigin34=null;}
 };
 const drawEntry34=renderEntry;
 renderEntry=()=>{
