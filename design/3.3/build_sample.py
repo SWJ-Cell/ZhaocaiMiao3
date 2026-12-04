@@ -1,4 +1,5 @@
 """Build the self-contained 3.3 sample from the preserved 3.0 application."""
+import base64
 import json
 from pathlib import Path
 
@@ -17,6 +18,7 @@ def build():
     }
     assets["rooms"] = {key: (SRC / file).read_text(encoding="utf-8") for key,file in {"sun":"room.svg","dream":"room-dream.svg"}.items()}
     assets["referenceRoom"] = (SRC / "room-reference.svg").read_text(encoding="utf-8")
+    assets["wardrobe"] = base64.b64encode((SRC / "assets/wardrobe.webp").read_bytes()).decode("ascii")
     assets["variants"] = data["outfits"]
     script = "\n".join((SRC / f).read_text(encoding="utf-8") for f in ("sample.js", "full.js", "motion.js", "reference.js"))
     script = "const art33=" + json.dumps(assets, ensure_ascii=False, separators=(",", ":")) + ";\n" + script

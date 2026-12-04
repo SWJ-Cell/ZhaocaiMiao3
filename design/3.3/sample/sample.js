@@ -20,11 +20,22 @@ function check33(o){
 }
 if(Object.hasOwn(data,'look33')&&!check33(data.look33))delete data.look33;
 const pick33=(label,action,style='p33-soft',target='')=>btn(label,'s33:'+action,style,target);
+const choice33=(label,action,selected,style='p33-soft')=>
+ pick33(label,action,selected?'p33-selected':style).replace('<button ','<button aria-pressed="'+selected+'" ');
 const glyph33=(id,size=28)=>art33.icons[id]?.replace(/ width="36" height="36"/,` width="${size}" height="${size}"`)??'';
 function artNode33(markup,id){
  return markup.replace('<svg ',`<svg class="s33-art" data-name="${id}" aria-hidden="true" `);
 }
-const cat33=(id='mochi')=>artNode33(art33.outfits[id]??art33.ip.mochi,id);
+const costumeBoxes33={
+ berry:'101 5 326 485',racer:'612 41 322 467',leaf:'1067 54 401 436',
+ night:'40 522 426 471',campus:'596 547 336 446',lantern:'1067 537 387 463'
+};
+const costumesUrl33=URL.createObjectURL(new Blob([
+ Uint8Array.from(atob(art33.wardrobe),c=>c.charCodeAt(0))
+],{type:'image/webp'}));
+const cat33=(id='mochi')=>costumeBoxes33[id]
+ ?`<svg class="s33-art s33-costume" data-name="${id}" aria-hidden="true" viewBox="${costumeBoxes33[id]}" width="256" height="256"><image href="${costumesUrl33}" width="1536" height="1024"/></svg>`
+ :artNode33(art33.ip.mochi,id);
 const roomSvg33=room=>artNode33(art33.rooms[room],room==='dream'?'手绘观星阁楼':'手绘柠檬窗边');
 const label33=id=>sample33Outfits[id]?.name??'圆团';
 const coin33=`<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="#ffe36c" stroke="#39294f" stroke-width="2.7"/><path d="M13 15q2 1 4 1 3-8 7 0 3 0 5-2-1 11-8 11-7 0-8-10Z" fill="#fff9e3" stroke="#39294f" stroke-width="1.7"/><path d="M10 13q1-2 3-3" stroke="#fffdf6" stroke-width="2" stroke-linecap="round"/></svg>`;
@@ -60,9 +71,9 @@ screens.guide3=()=>chapter33(2,'把愿望装进口袋','把这枚金币拖进愿
  `<div class="p33-savings-scene"><span class="p33-speech">${story33.coin?'体验愿望 +1 金币':'毕业旅行基金'}</span><div class="p33-jar" data-coin-target>${glyph33('savings',113)}${story33.coin?'<strong>1 枚</strong>':'<small>还没有存入</small>'}</div>
  ${story33.coin?'<div class="p33-coin-used">已存入体验愿望</div>':`<button class="p33-coin-drag" data-coin-control aria-label="存入体验金币" data-action="s33:coin">${coin33}</button>`}</div>`);
 screens.guide4=()=>chapter33(3,'挑一套出门的衣服','先试穿，出发时会保留你的选择。',
- `<div class="p33-fitting-stage ${sample33Outfits[story33.wear].tone}">${cat33(story33.wear)}<strong>${label33(story33.wear)}</strong></div><div class="p33-mini-choices">${['berry','racer','night'].map(i=>pick33(label33(i),'demoWear:'+i,story33.wear===i?'p33-selected':'p33-soft')).join('')}</div>`);
+ `<div class="p33-fitting-stage ${sample33Outfits[story33.wear].tone}">${cat33(story33.wear)}<strong>${label33(story33.wear)}</strong></div><div class="p33-mini-choices">${['berry','racer','night'].map(i=>choice33(label33(i),'demoWear:'+i,story33.wear===i)).join('')}</div>`);
 screens.guide5=()=>chapter33(4,'圆团住在哪里？','翻看两种小屋，选好后可以随时切换。',
- `<div class="p33-room-choose rail">${Object.entries(sample33Rooms).map(([id,name])=>`<article class="p33-room-option ${story33.room===id?'is-current':''}">${roomSvg33(id)}${pick33((id===story33.room?'已选 · ':'')+name,'demoRoom:'+id,id===story33.room?'p33-selected':'p33-soft')}</article>`).join('')}</div>`);
+ `<div class="p33-room-choose rail">${Object.entries(sample33Rooms).map(([id,name])=>`<article>${choice33(roomSvg33(id)+`<span>${id===story33.room?'已选 · ':''}${name}</span>`,'demoRoom:'+id,story33.room===id,'p33-room-option') .replace('class="','class="p33-room-option ')}</article>`).join('')}</div>`);
 screens.guide6=()=>chapter33(5,'带圆团去记账','体验账单和金币已留在引导中。选中的衣服和房间会跟你一起出发。',
  `<div class="p33-trip-scene">${sparkle33}${cat33(story33.wear)}<div><strong>${label33(story33.wear)}</strong><span>${sample33Rooms[story33.room]}</span></div></div>`,
  pick33('带圆团出发','finish','p33-cta','setup'));
@@ -99,22 +110,35 @@ screens.profile=()=>{
  <div class="p33-tools profile-tools">${nav(glyph33('wardrobe')+'衣帽间','wardrobe','p33-tool')}${nav(glyph33('home')+'猫咪小屋','house','p33-tool')}${nav(glyph33('report')+'数据报告','report','p33-tool')}</div>
  <div class="list">${menu('账户管理','accounts')}${menu('我的收藏','favorites')}${menu('成就图鉴','achievements')}${menu('提醒与隐私','settings')}${menu('备份与恢复','backup')}${pick33((p.reduced?'开启':'减少')+'动态效果','motion','p33-soft')}</div>`;
 };
+titles['house-notebook']='小屋手账';
+screens['house-notebook']=()=>{
+ const p=read33();
+ return `<section class="hero lilac"><small>${sample33Rooms[p.room]}</small><h2>圆团的小屋手账</h2><p>已翻阅 ${p.notes} 次</p></section><section class="card"><h3>今天的小屋</h3><p>${p.lamps[p.room]?'星灯亮着':'星灯关着'} · 正穿着${label33(p.wear)}</p>${btn('回到小屋','back','p33-cta')}</section>`;
+};
+function refreshWardrobe33(){
+ const rail=$('.p33-wardrail, .p33-room-choose'),left=rail?.scrollLeft??0;
+ const focused=document.activeElement?.dataset?.action;
+ render(true);
+ const next=$('.p33-wardrail, .p33-room-choose');
+ if(next)next.scrollLeft=left;
+ if(focused)app.querySelector('[data-action="'+CSS.escape(focused)+'"]')?.focus({preventScroll:true});
+}
 const baseOnly33=only;
 only=action=>{
  if(!action.startsWith('s33:')){if(active==='wardrobe'&&(action==='back'||action.startsWith('nav:')))draft33=null;baseOnly33(action);return;}
  const [,verb,id='']=action.split(':'),p=read33(),d=lookDraft33(),wear=sample33Outfits[d.wear];
- const update=(change,celebrate=false)=>{if(save33(change)){render(true);if(celebrate)celebrate33();}};
+ const update=(change,celebrate=false)=>{if(save33(change)){refreshWardrobe33();if(celebrate)celebrate33();}};
  if(verb==='pet'){story33.pet++;render(true);celebrate33();}
  if(verb==='receipt'){story33.receipt=true;render(true);celebrate33();}
  if(verb==='coin'&&!story33.coin){story33.coin=true;render(true);celebrate33();}
  if(verb==='demoWear'){story33.wear=id;render(true);}
- if(verb==='demoRoom'){story33.room=id;const rail=$('.p33-room-choose'),x=rail?.scrollLeft??0;render(true);$('.p33-room-choose').scrollLeft=x;}
+ if(verb==='demoRoom'){story33.room=id;refreshWardrobe33();}
  if(verb==='finish'&&save33(state=>{state.wear=story33.wear;state.room=story33.room;if(!state.owned.includes(story33.wear))state.owned.push(story33.wear);})){show('setup');celebrate33();}
- if(verb==='try'){draft33={...d,wear:id};const rail=$('.p33-wardrail'),x=rail?.scrollLeft??0;render(true);$('.p33-wardrail').scrollLeft=x;}
- if(verb==='charm'){draft33={...d,charm:id};render(true);}
- if(verb==='filter'){favorites33=!favorites33;render(true);}
+ if(verb==='try'){draft33={...d,wear:id};refreshWardrobe33();}
+ if(verb==='charm'){draft33={...d,charm:id};refreshWardrobe33();}
+ if(verb==='filter'){favorites33=!favorites33;refreshWardrobe33();}
  if(verb==='favorite')update(s=>{s.favorites=s.favorites.includes(d.wear)?s.favorites.filter(x=>x!==d.wear):[...s.favorites,d.wear];},true);
- if(verb==='wear'&&p.owned.includes(d.wear))update(s=>{s.wear=d.wear;s.charm=d.charm;},true);
+ if(verb==='wear'&&p.owned.includes(d.wear)){update(s=>{s.wear=d.wear;s.charm=d.charm;},true);notify('穿搭已保存，去小屋也会穿着这一套');}
  if(verb==='unlock'){
   if(p.owned.includes(d.wear))return;
   if(data.coins<wear.price){notify('元宝不足，可通过省钱挑战获得');return;}
@@ -122,7 +146,7 @@ only=action=>{
  }
  if(verb==='room')update(s=>s.room=id);
  if(verb==='lamp')update(s=>s.lamps[s.room]=!s.lamps[s.room],!p.lamps[p.room]);
- if(verb==='notebook')update(s=>s.notes+=1);
+ if(verb==='notebook'&&save33(s=>s.notes+=1))show('house-notebook');
  if(verb==='motion')update(s=>s.reduced=!s.reduced);
 };
 const baseRender33=render;

@@ -1,0 +1,9 @@
+{
+  "name": "招财喵 3.3 · 引导与衣帽间修复",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": { "allowedDomains": ["none"] }
+}
