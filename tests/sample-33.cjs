@@ -1,0 +1,45 @@
+const {chromium}=require(process.env.PW||'playwright');
+const assert=require('node:assert/strict');
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox']});
+ try{
+  const page=await browser.newPage({viewport:{width:402,height:874},reducedMotion:'reduce'});
+  const errors=[];page.on('pageerror',error=>errors.push(error.message));
+  const click=name=>page.getByRole('button',{name,exact:true}).first().click();
+  const action=id=>page.locator('[data-action="'+id+'"]').first().click();
+  const screen=()=>page.locator('#app').getAttribute('data-screen');
+  const store=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('zhaocaimiao.3.v1')));
+  const drag=async(x,y,u,v)=>{await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(u,v,{steps:12});await page.mouse.up();};
+  await page.goto(process.env.ZCM_URL||'http://127.0.0.1:3033/app/sample-33.html');
+  assert.equal(await screen(),'splash');
+  await click('拆开喵星来信');assert.equal(await screen(),'guide1');
+  await action('s33:pet');assert.equal(await page.getByText('喵！很高兴认识你。').count(),1);
+  await drag(345,465,60,465);assert.equal(await screen(),'guide2');
+  await click('记下这笔');await page.getByText('已记好',{exact:true}).waitFor();
+  await click('继续 ›');assert.equal(await screen(),'guide3');
+  const coin=await page.locator('[data-coin-control]').boundingBox(),jar=await page.locator('[data-coin-target]').boundingBox();
+  await drag(coin.x+coin.width/2,coin.y+coin.height/2,jar.x+jar.width/2,jar.y+jar.height/2);
+  assert.equal(await page.getByText('体验愿望 +1 金币',{exact:true}).count(),1);
+  await click('继续 ›');await action('s33:demoWear:racer');await click('继续 ›');
+  await action('s33:demoRoom:dream');await click('继续 ›');await click('带圆团出发');
+  await click('使用示例，稍后设置');assert.equal(await screen(),'home');
+  const init=await store();assert.equal(init.look33.wear,'racer');assert.equal(init.look33.room,'dream');
+  assert.equal(init.bills.some(b=>b.cents===650),false);
+  await action('entry');await page.locator('[name=value]').fill('7.25');await page.locator('[name=memo]').fill('圆团测试');await click('保存账单');
+  assert.equal((await store()).bills.find(b=>b.memo==='圆团测试').cents,725);
+  await click('返回账单');await action('nav:profile');await click('衣帽间');
+  const rail=await page.locator('.p33-wardrail').boundingBox();
+  await drag(rail.x+300,rail.y+100,rail.x+75,rail.y+100);
+  assert.ok(await page.locator('.p33-wardrail').evaluate(el=>el.scrollLeft)>30);
+  await action('s33:try:night');await click('收藏装扮');assert.deepEqual((await store()).look33.favorites,['night']);
+  await click('解锁 · 30 元宝');assert.equal((await store()).look33.owned.includes('night'),false);
+  await click('去小屋');await click('开星灯');await click('翻阅小屋手账');
+  assert.equal((await store()).look33.lamps.dream,true);assert.equal((await store()).look33.notes,1);
+  await page.reload();await action('nav:profile');await click('猫咪小屋');
+  assert.match(await page.locator('.p33-house-status').textContent(),/星灯亮着 · 翻阅手账 1 次/);
+  await action('back');await click('减少动态效果');
+  assert.equal((await store()).look33.reduced,true);assert.equal(await page.locator('.p33-reduced').count(),1);
+  assert.deepEqual(errors,[]);
+  console.log('通过：滑动、点击及金币拖放引导；体验与真实账本隔离；衣橱横滑、收藏和元宝校验；灯光、手账与减少动效持久化');
+ }finally{await browser.close();}
+})().catch(error=>{console.error(error);process.exitCode=1;});
