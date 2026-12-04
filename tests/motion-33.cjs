@@ -1,0 +1,40 @@
+const {chromium}=require(process.env.PW||'playwright');
+const assert=require('node:assert/strict');
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox']});
+ try{
+  const page=await browser.newPage({viewport:{width:402,height:874}});
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  const click=name=>page.getByRole('button',{name,exact:true}).first().click();
+  const act=id=>page.locator('[data-action="'+id+'"]').first();
+  const read=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('zhaocaimiao.3.v1')));
+  await page.goto(process.env.ZCM_URL||'http://127.0.0.1:3035/app/');
+  await click('跳过引导');await click('使用示例，稍后设置');
+  await act('entry').hover();
+  assert.ok(await act('entry').locator('.j34-ticket-icon').count());
+  await act('entry').click();
+  await page.locator('.modal [name=value]').fill('12');
+  await page.locator('.modal [name=memo]').fill('食堂午饭互动测试');
+  await click('保存账单');
+  const bill=(await read()).bills.find(b=>b.memo==='食堂午饭互动测试');
+  assert.equal(bill.cents,1200);
+  await click('在日历中查看');
+  await page.locator('.j34-date.is-selected .j34-sticker').waitFor();
+  await page.getByText('食堂午饭互动测试',{exact:true}).waitFor();
+  await act('back').click();await click('返回账单');
+  await page.locator('.j34-landed').waitFor();
+  await page.waitForFunction(()=>document.querySelector('[data-j34-balance]').textContent==='¥1,876.80');
+  await act('nav:budget').click();
+  await page.getByText(/最近记入 ¥12\.00/).waitFor();
+  await act('nav:profile').click();await click('衣帽间');
+  const card=act('s33:try:racer');
+  await card.hover();assert.equal(await page.locator('.p33-mirror .s33-art').getAttribute('data-name'),'racer');
+  assert.equal((await read()).look33?.wear??'berry','berry');
+  await card.click();await click('保存穿搭');
+  await click('去小屋');await click('开星灯');
+  assert.equal(await page.locator('.p33-roomcat .s33-art').getAttribute('data-name'),'racer');
+  assert.equal(await page.locator('.p33-room.lit').count(),1);
+  assert.deepEqual(errors,[]);
+  console.log('通过：真实账单 → 贴纸日期 → 入账飞行动效 → 预算金额 → 悬停与保存穿搭 → 小屋开灯');
+ }finally{await browser.close();}
+})().catch(error=>{console.error(error);process.exitCode=1;});
