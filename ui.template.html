@@ -1,145 +1,71 @@
-<!DOCTYPE html>
-<html><head><meta charset="utf-8">
-<style>body{font:12px/1.6 Inter,"PingFang SC","Microsoft YaHei",sans-serif;color:#2E1B12;padding:12px 14px;margin:0}
-#log{white-space:pre-wrap}#bar{height:4px;background:#FBE7B8;border-radius:2px;margin-top:10px;overflow:hidden}
-#bar i{display:block;height:100%;width:0;background:#E2482E;transition:width .3s}</style></head>
-<body><div id="log">准备导入…</div><div id="bar"><i></i></div>
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><style>body{font:14px system-ui;padding:12px;color:#2e1b12}#log{white-space:pre-wrap}</style><div id="log">正在读取离线原型…</div>
 <script>
-const HTML_SRC = __HTML_SRC__;
-const W = 402, H = 874;
-const logEl = document.getElementById('log'), barEl = document.querySelector('#bar i');
-const log = (s, p) => { logEl.textContent = s; if (p !== undefined) barEl.style.width = Math.round(p * 100) + '%'; };
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-const post = m => parent.postMessage({ pluginMessage: m }, '*');
-
-function parseColor(s) {
-  const m = (s || '').match(/rgba?\(([^)]+)\)/); if (!m) return null;
-  const p = m[1].split(/[,\s\/]+/).filter(Boolean).map(Number);
-  return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 };
-}
-const rgba = s => { const c = parseColor(s); return c && c.a > 0.005 ? c : null; };
-const radii = cs => [cs.borderTopLeftRadius, cs.borderTopRightRadius, cs.borderBottomRightRadius, cs.borderBottomLeftRadius].map(v => parseFloat(v) || 0);
-const hexToRgb = h => { let s = h.slice(1); if (s.length === 3) s = s.split('').map(x => x + x).join(''); const n = parseInt(s, 16); return { r: n >> 16, g: (n >> 8) & 255, b: n & 255, a: 1 }; };
-
-const TAB_LABEL = { home: '账单首页', budget: '预算页', goal: '攒钱页', planet: '省钱星球' };
-const SUB_LABEL = { 'sub-bill': '账单详情', 'sub-stat': '月度统计', 'sub-budget-cat': '分类预算详情', 'sub-goal-new': '新建攒钱目标', 'sub-goal-detail': '目标详情', 'sub-guide': '攻略详情', 'sub-messages': '消息中心', 'sub-profile': '我的', 'sub-settings': '设置', 'sub-result': '记账成功' };
-
-function hotspot(el) {
-  const tab = el.closest('.tabbar button[data-go]');
-  if (tab) return { name: 'tab-' + (tab.textContent.trim() || tab.dataset.go), act: { nav: TAB_LABEL[tab.dataset.go] } };
-  const open = el.closest('[data-open-modal]');
-  if (open) return { name: open.classList.contains('fab') ? 'btn-记一笔（悬浮）' : 'btn-记一笔（快捷）', act: { nav: '记一笔弹层' } };
-  const gt = el.closest('[data-go-tab]');
-  if (gt) return { name: '跳转-' + (gt.textContent.trim().replace(/\s+/g, '') || gt.dataset.goTab), act: { nav: TAB_LABEL[gt.dataset.goTab] } };
-  const os = el.closest('[data-open-sub]');
-  if (os) return { name: '跳转-' + (SUB_LABEL[os.dataset.openSub] || os.dataset.openSub), act: { nav: SUB_LABEL[os.dataset.openSub] } };
-  if (el.closest('[data-close-sub]')) return { name: 'btn-返回', act: { back: true } };
-  if (el.id === 'saveEntry') return { name: 'btn-保存账单', act: { nav: '记账成功' } };
-  if (el.closest('[data-create-goal]')) return { name: 'btn-创建目标', act: { back: true } };
-  if (el.classList.contains('cam')) return { name: 'btn-拍照小票', act: null };
-  if (el.classList.contains('scrim')) return { name: '遮罩-点击关闭', act: { back: true } };
-  if (el.classList.contains('modal')) return { name: '弹层-记一笔', act: null };
-  const chip = el.closest('.chip'); if (chip) return { name: 'chip-' + chip.textContent.trim(), act: null };
-  if (el.closest('.topic-chips .tc')) return { name: 'chip-' + el.closest('.topic-chips .tc').textContent.trim(), act: null };
-  if (el.closest('[data-checkin]')) return { name: 'btn-今日打卡', act: null };
-  if (el.closest('[data-bookmark]')) return { name: 'btn-收藏', act: null };
-  if (el.closest('[data-expand]')) return { name: '卡片-可展开', act: null };
-  return { name: null, act: null };
-}
-
+const HTML_SRC=__HTML_SRC__;
+const W=402,H=874;
 function dumpFrame(app) {
-  const base = app.getBoundingClientRect(); const out = [];
-  const walk = (el, op) => {
-    const cs = getComputedStyle(el);
-    const o = op * (parseFloat(cs.opacity) || 0);
-    if (cs.display === 'none' || cs.visibility === 'hidden' || o < 0.05) return;
-    const r = el.getBoundingClientRect();
-    if (r.width < 0.5 || r.height < 0.5) return;
-    const box = { x: +(r.left - base.left).toFixed(1), y: +(r.top - base.top).toFixed(1), w: +r.width.toFixed(1), h: +r.height.toFixed(1) };
-    const tag = el.tagName.toLowerCase();
-    const hk = hotspot(el);
-    if (tag === 'img') {
-      if (!el.naturalWidth) return;
-      let rad = radii(cs);
-      if (!(rad[0] || rad[1] || rad[2] || rad[3])) { const pcs = getComputedStyle(el.parentElement); if (pcs.overflow !== 'visible') rad = radii(pcs); }
-      out.push({ t: 'img', ...box, radius: rad, src: el.src, o, name: hk.name, act: hk.act }); return;
-    }
-    if (tag === 'svg') { out.push({ t: 'svg', ...box, html: el.outerHTML.replace(/currentColor/g, cs.color), o, name: hk.name, act: hk.act }); return; }
-    if (tag === 'script' || tag === 'style') return;
-    const bg = rgba(cs.backgroundColor); let gradient = null;
-    const bgi = cs.backgroundImage || '';
-    if (bgi.includes('linear-gradient')) {
-      const ang = parseFloat((bgi.match(/(-?\d+(?:\.\d+)?)deg/) || [0, 180])[1]);
-      const cols = (bgi.match(/rgba?\([^)]+\)|#[0-9a-fA-F]{3,8}/g) || [])
-        .map(s => s[0] === '#' ? hexToRgb(s) : rgba(s)).filter(Boolean);
-      if (cols.length >= 2) gradient = { angle: ang, colors: cols };
-    }
-    const stroke = {};
-    const bw = [cs.borderTopWidth, cs.borderRightWidth, cs.borderBottomWidth, cs.borderLeftWidth].map(v => parseFloat(v) || 0);
-    const bc = [cs.borderTopColor, cs.borderRightColor, cs.borderBottomColor, cs.borderLeftColor].map(rgba);
-    ['top', 'right', 'bottom', 'left'].forEach((k, i) => { if (bw[i] > 0 && bc[i]) stroke[k] = { w: bw[i], c: bc[i] }; });
-    let effect = null; const sh = cs.boxShadow;
-    if (sh && sh !== 'none') { const m = sh.match(/(-?\d+(?:\.\d+)?)px\s+(-?\d+(?:\.\d+)?)px\s+(\d+(?:\.\d+)?)px(?:\s+(-?\d+(?:\.\d+)?)px)?\s+(rgba?\([^)]+\))/); if (m) effect = { x: +m[1], y: +m[2], blur: +m[3], c: parseColor(m[5]) }; }
-    const rad = radii(cs);
-    if (bg || gradient || Object.keys(stroke).length || effect || rad.some(v => v > 0))
-      out.push({ t: 'rect', ...box, radius: rad, bg, gradient, stroke, effect, o, name: hk.name, act: hk.act });
-    if (tag === 'input') { const txt=el.value||el.placeholder; if(txt){out.push({t:'text',...box,text:txt,size:parseFloat(cs.fontSize),weight:parseInt(cs.fontWeight)||400,family:cs.fontFamily.split(',')[0].replace(/[\"']/g,''),lh:parseFloat(cs.lineHeight)||parseFloat(cs.fontSize)*1.3,ls:0,align:cs.textAlign,col:rgba(cs.color),o,name:hk.name,act:hk.act});} }
-    for (const n of el.childNodes) {
-      if (n.nodeType !== 3) continue;
-      const txt = n.textContent.replace(/\s+/g, ' ').trim(); if (!txt) continue;
-      const rg = document.createRange(); rg.selectNodeContents(n); const rs = rg.getClientRects(); if (!rs.length) continue;
-      let l = rs[0].left, t = rs[0].top, rr = rs[0].right, b = rs[0].bottom;
-      for (const q of rs) { l = Math.min(l, q.left); t = Math.min(t, q.top); rr = Math.max(rr, q.right); b = Math.max(b, q.bottom); }
-      const col = rgba(cs.color); if (!col) continue;
-      out.push({ t: 'text', x: +(l - base.left).toFixed(1), y: +(t - base.top).toFixed(1), w: +(rr - l).toFixed(1), h: +(b - t).toFixed(1),
-        text: txt, size: parseFloat(cs.fontSize), weight: parseInt(cs.fontWeight) || 400,
-        family: cs.fontFamily.split(',')[0].replace(/["']/g, '').trim(),
-        lh: parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.3, ls: parseFloat(cs.letterSpacing) || 0,
-        align: cs.textAlign, col, o });
-    }
-    for (const c of el.children) walk(c, o);
-  };
-  walk(app, 1);
-  return out;
+ const win=app.ownerDocument.defaultView;
+ const base=app.getBoundingClientRect(),items=[];
+ const round=n=>Math.round(n*10)/10;
+ const box=r=>[round(r.left-base.left),round(r.top-base.top),round(r.width),round(r.height)];
+ const color=v=>{const c=v.match(/[\d.]+/g)?.map(Number);if(!c||c[3]===0)return null;return c.slice(0,3).map(x=>x.toString(16).padStart(2,'0')).join('')+(c[3]===undefined?'':Math.round(c[3]*255).toString(16).padStart(2,'0'));};
+ function text(parent,r,content,style,align='left'){
+  if(!content||!r.width||!r.height)return;
+  items.push({t:'text',p:parent,b:box(r),v:content,c:color(style.color),s:parseFloat(style.fontSize),w:Number(style.fontWeight),l:parseFloat(style.lineHeight),a:align});
+ }
+ function walk(el,parent){
+  const style=win.getComputedStyle(el),r=el.getBoundingClientRect();
+  if(style.display==='none'||style.visibility==='hidden'||r.width<.5||r.height<.5)return;
+  const tag=el.tagName.toLowerCase(),b=box(r),c=color(style.backgroundColor),radius=parseFloat(style.borderTopLeftRadius),name=el.classList[0]||tag;
+  const overflow=el.matches('main,.rail,.modal form')?'scroll':el.matches('.bill,.hero,.modal')?'clip':'';
+  const nav=el.dataset.nav, drag=el.dataset.drag, dir=el.dataset.direction, border=style.borderTopWidth!=='0px'?color(style.borderTopColor):null;
+  if(tag==='svg'){
+   items.push({t:'svg',p:parent,b,v:el.outerHTML.replace(/currentColor/g,style.color),n:el.classList.contains('art')?'插画 · 标准黑猫':'导航图标'});
+   return;
+  }
+  if(tag==='button'&&el.childElementCount===0){
+   items.push({t:'button',p:parent,b,c,r:radius,v:el.textContent.trim(),s:parseFloat(style.fontSize),w:Number(style.fontWeight),fg:color(style.color),n:nav,st:border,k:name,drag,dir});return;
+  }
+  if(overflow||c||border||nav||drag||el.matches('header,nav,.modal-wrap,.period')){
+   const p=items.length;
+   items.push({t:'box',p:parent,b,c,r:radius,st:border,n:name,nav,drag,dir,o:overflow==='scroll'?(el.matches('.rail')?'HORIZONTAL':'VERTICAL'):overflow,x:Math.max(r.width,el.scrollWidth),y:Math.max(r.height,el.scrollHeight)});
+   parent=p;
+  }
+  if(tag==='input'||tag==='select'){
+   const value=tag==='select'?el.selectedOptions[0]?.textContent:el.type==='file'?'选择本地文件':el.value||el.placeholder;
+   text(parent,{left:r.left+12,top:r.top+(r.height-parseFloat(style.fontSize)*1.4)/2,width:r.width-24,height:parseFloat(style.fontSize)*1.4},value,style);
+   return;
+  }
+  for(const child of el.childNodes){
+   if(child.nodeType===1){walk(child,parent);continue;}
+   if(child.nodeType!==3||!child.textContent.trim())continue;
+   const range=el.ownerDocument.createRange();range.selectNodeContents(child);
+   const rect=range.getBoundingClientRect();text(parent,rect,child.textContent.trim(),style);
+  }
+ }
+ walk(app,-1);return items;
 }
-
-(async () => {
-  try {
-    log('渲染原型页面…', 0.05);
-    const ifr = document.createElement('iframe');
-    ifr.style.cssText = 'position:fixed;left:-9999px;top:0;width:' + W + 'px;height:' + H + 'px;border:0';
-    document.body.appendChild(ifr);
-    const doc = ifr.contentDocument;
-    doc.open(); doc.write(HTML_SRC.replace('</head>', '<style>*{animation:none!important;transition:none!important}</style></head>')); doc.close();
-    await sleep(1200);
-    const win = ifr.contentWindow, app = doc.getElementById('app');
-    if (!app || !win.__UI_CAPTURE__) throw new Error('原型页面结构不符（找不到 __UI_CAPTURE__）');
-    const states = win.__UI_CAPTURE__.states; const result = []; const srcs = new Set();
-    for (let i = 0; i < states.length; i++) {
-      const st = states[i];
-      await win.__UI_CAPTURE__.reset(); await sleep(60);
-      if (st.go) await st.go(); await sleep(200);
-      const nodes = dumpFrame(app);
-      nodes.forEach(n => { if (n.t === 'img') srcs.add(n.src); });
-      result.push({ label: st.label, nodes });
-      log(`已量取 ${st.label}（${nodes.length} 层）`, 0.1 + 0.6 * (i + 1) / states.length);
-    }
-    const images = {}; let k = 0;
-    for (const src of srcs) {
-      const i = src.indexOf('base64,');
-      if (i > 0) images[src] = src.slice(i + 7);
-      k++;
-    }
-    log('正在 Figma 里生成图层…', 0.9);
-    post({ type: 'build', states: result, images });
-  } catch (e) { log('出错：' + (e && e.message || e)); post({ type: 'error', text: String(e && e.message || e) }); }
-})();
-
-onmessage = ev => {
-  const m = ev.data.pluginMessage; if (!m) return;
-  if (m.type === 'progress') log(m.text, 0.95);
-  else if (m.type === 'done') log('✓ 全部完成，可以关闭此窗口。画板在当前页面。', 1);
-  else if (m.type === 'error') log('生成失败：' + m.text);
+window.captureApp=async function(doc){
+ const app=doc.getElementById('app'),capture=doc.defaultView.__UI_CAPTURE__,states=[];
+ for(const st of capture.states){
+  capture.reset();st.go();await new Promise(resolve=>doc.defaultView.requestAnimationFrame(()=>resolve()));
+  states.push({id:st.id,label:st.label,nodes:dumpFrame(app)});
+ }
+ return states;
 };
-</script>
-</body></html>
+(async()=>{
+ try{
+  if(location.search==='?capture-only')return;
+  const iframe=document.createElement('iframe');
+  iframe.style.cssText='position:fixed;left:-9999px;top:0;width:'+W+'px;height:'+H+'px;border:0';
+  document.body.append(iframe);
+  const doc=iframe.contentDocument;
+  doc.open();doc.write(HTML_SRC.replace('</head>','<style>*{animation:none!important;transition:none!important}</style></head>'));doc.close();
+  await doc.fonts.ready;
+  const states=await window.captureApp(doc);
+  parent.postMessage({pluginMessage:{type:'build',states}},'*');
+  document.getElementById('log').textContent='正在生成 '+states.length+' 个原生画板…';
+ }catch(e){document.getElementById('log').textContent=String(e);}
+})();
+onmessage=e=>{const msg=e.data.pluginMessage;if(msg?.text)document.getElementById('log').textContent=msg.text;};
+</script></html>

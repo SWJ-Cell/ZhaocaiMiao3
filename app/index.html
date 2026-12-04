@@ -1,1205 +1,383 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
-<meta name="theme-color" content="#E2482E">
-<title>招财喵 · 记账省钱</title>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>招财喵 3.0</title><link rel="icon" href="data:,">
 <style>
-/* ══════════════════════════════════════════════════════════════
-   招财喵 · 大学生记账省钱 APP 原型
-   借的世界：一本「招财开运手账」，一只黑猫 IP 陪你聚财攒钱。
-   扁平矢量 + 高饱和撞色 + 圆润卡片；柔和滑动过渡，前后景分层。
-   ══════════════════════════════════════════════════════════════ */
-:root{
-  /* 四槽色板（从招财物料推导：红纸包、金元宝、米黄手账纸、褐墨） */
-  --canvas:#FBF1DC;        /* 手账米黄底 */
-  --surface:#FFFDF8;       /* 叠在纸上的白壳 */
-  --world:#E2482E;         /* 朱红：红包 / 印章 / 主色域 */
-  --world-deep:#B93220;
-  --accent:#F6B93B;        /* 元宝金：CTA 与一处高亮，面积小 */
-  --ink:#2E1B12;
-  --dim:rgba(46,27,18,.60);
-  --faint:rgba(46,27,18,.38);
-  --line:rgba(46,27,18,.10);
-
-  /* 模块分区色（world 之外的撞色分工，full-color） */
-  --c-blue:#6C6BD9;
-  --c-mint:#6FBF8F;
-  --c-gold:#F6B93B;
-  --c-pink:#F28AAE;
-  --c-cream:#FBE7B8;
-  --c-teal:#5BB8A6;
-
-  /* 圆角四角色 */
-  --r-shell:30px;
-  --r-card:20px;
-  --r-control:12px;
-  --r-pill:999px;
-
-  --ease:cubic-bezier(.22,.75,.3,1);
-  --tab:68px;
-
-  /* 取景框 / 台面 */
-  --frame:#FFF6E6;
-  --frame-2:#EBD9B6;
-  --stage-1:#F6E4C4;
-  --stage-2:#E9C99A;
-  --halo-1:var(--world);
-  --halo-2:var(--c-blue);
-  --halo-a:.26;
-  --stage-art:none;
-
-  --shadow-card:
-    0 1px 2px rgba(90,52,20,.06),
-    0 10px 24px -8px rgba(90,52,20,.14),
-    0 30px 56px -28px rgba(90,52,20,.20);
-  --shadow-soft:
-    0 2px 6px rgba(180,96,40,.10),
-    0 16px 34px -12px rgba(180,96,40,.18);
-}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
-body{background:var(--canvas);color:var(--ink);overflow:hidden;
-  font-family:"Nunito","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:24px}
-img,svg{display:block;max-width:100%}
-.ic{width:22px;height:22px;fill:currentColor}
-
-/* ── 台面与取景框 ── */
-.stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;
-  background:radial-gradient(130% 90% at 50% 8%,var(--stage-1),var(--stage-2) 74%)}
-.stage::before{content:"";position:absolute;inset:-18%;z-index:0;pointer-events:none;
-  opacity:var(--halo-a);filter:blur(90px);
-  background:radial-gradient(38% 30% at 22% 24%,var(--halo-1),transparent 70%),
-             radial-gradient(42% 34% at 78% 74%,var(--halo-2),transparent 70%)}
-.stage::after{content:"";position:absolute;inset:-12%;z-index:0;pointer-events:none;
-  background:var(--stage-art) center/cover no-repeat;filter:blur(46px) saturate(1.1);opacity:.5}
-#app{position:relative;z-index:1;width:100%;height:100%;overflow:hidden;background:var(--canvas)}
-@media(min-width:760px){
-  #app{width:402px;height:min(874px,94vh);border-radius:var(--r-shell);
-    box-shadow:0 0 0 11px var(--frame),0 0 0 13px var(--frame-2),0 44px 100px rgba(90,52,20,.34)}
-  .notch{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:112px;height:26px;
-    border-radius:15px;background:var(--frame-2);z-index:60}
-}
-@media(max-width:759px){.notch{display:none}.stage::before,.stage::after{display:none}}
-
-/* ── 状态栏 ── */
-.statusbar{position:absolute;top:0;left:0;right:0;z-index:55;height:44px;padding:0 22px;
-  display:flex;align-items:center;justify-content:space-between;pointer-events:none;
-  font-size:13px;font-weight:700}
-.sb-r{display:flex;align-items:center;gap:5px}
-.sb-r i{display:block;background:currentColor;border-radius:1px}
-.sb-r .sig{width:15px;height:10px;clip-path:polygon(0 72%,18% 72%,18% 100%,0 100%,0 72%,27% 46%,45% 46%,45% 100%,27% 100%,27% 46%,54% 22%,72% 22%,72% 100%,54% 100%,54% 22%,82% 0,100% 0,100% 100%,82% 100%)}
-.sb-r .wifi{width:14px;height:10px;clip-path:polygon(50% 100%,32% 74%,68% 74%,50% 100%,50% 66%,20% 40%,28% 30%,72% 30%,80% 40%,50% 66%,50% 24%,8% 12%,14% 2%,86% 2%,92% 12%)}
-.sb-r .bat{width:22px;height:11px;border-radius:3px;background:none;position:relative;box-shadow:inset 0 0 0 1px currentColor}
-.sb-r .bat::before{content:"";position:absolute;inset:2px;width:64%;background:currentColor;border-radius:1px}
-
-/* ── 顶部栏 ── */
-.topbar{position:absolute;top:0;left:0;right:0;z-index:50;
-  padding:calc(env(safe-area-inset-top) + 50px) 20px 12px;
-  display:flex;align-items:center;gap:12px}
-.avatar{width:38px;height:38px;border-radius:var(--r-pill);background:var(--c-cream);
-  display:flex;align-items:center;justify-content:center;color:var(--world);flex:0 0 auto}
-.topbar .spacer{margin-left:auto}
-.icon-btn{width:38px;height:38px;border-radius:var(--r-pill);display:flex;align-items:center;justify-content:center;
-  background:rgba(255,253,248,.18);color:#FFF6E6}
-
-/* ── 内容流 ── */
-#flow{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;
-  padding:calc(env(safe-area-inset-top) + 108px) 20px calc(var(--tab) + env(safe-area-inset-bottom) + 92px)}
-#flow::-webkit-scrollbar{display:none}
-.panel{position:relative}
-.panel.off{position:absolute;left:0;right:0;top:0;opacity:0;pointer-events:none}
-
-/* 面板进入：柔和滑入，不硬切 */
-@keyframes panelIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-.panel.enter{animation:panelIn .38s var(--ease)}
-
-/* ── 通用卡片 ── */
-.card{background:var(--surface);border-radius:var(--r-card);overflow:hidden;
-  margin-bottom:14px;box-shadow:var(--shadow-card)}
-.pad{padding:18px}
-.sec-h{display:flex;align-items:baseline;justify-content:space-between;margin:4px 2px 12px}
-.sec-h h3{font-size:18px;font-weight:800;letter-spacing:.01em}
-.sec-h .more-link{font-size:13px;color:var(--dim);display:flex;align-items:center;gap:3px;font-weight:700;min-height:24px;padding:4px 6px}
-.sec-h .more-link .ic{width:15px;height:15px}
-
-/* ── 首页 hero（朱红色块 + 上浮白壳） ── */
-.hero-band{position:relative;margin:-108px -20px 0;padding:calc(env(safe-area-inset-top) + 64px) 20px 96px;
-  background:linear-gradient(168deg,var(--world) 0%,var(--world-deep) 100%);
-  border-radius:0 0 30px 30px;overflow:hidden;color:#FFF6E6}
-.hero-band .deco{position:absolute;opacity:.16;color:var(--accent)}
-.hero-band .deco.c1{top:70px;right:-14px;width:96px;height:96px}
-.hero-band .deco.c2{bottom:20px;left:-18px;width:70px;height:70px;opacity:.12}
-.hello{font-size:14px;opacity:.9}
-.hello b{display:block;font-size:24px;font-weight:800;margin-top:3px;color:#FFF6E6}
-.hero-cat{position:absolute;right:18px;bottom:18px;width:118px;height:118px;border-radius:28px;
-  overflow:hidden;box-shadow:var(--shadow-soft);border:3px solid rgba(255,246,230,.35)}
-.hero-cat img{width:100%;height:100%;object-fit:cover}
-
-/* 上浮白壳：叠在红块下缘 */
-.overview{position:relative;margin:-62px 0 16px;z-index:5}
-.overview .big{font-size:34px;font-weight:800;letter-spacing:-.01em}
-.overview .big .unit{font-size:16px;font-weight:700;margin-right:2px}
-.ov-row{display:flex;gap:10px;margin-top:14px}
-.ov-chip{flex:1;background:var(--canvas);border-radius:var(--r-control);padding:10px 12px}
-.ov-chip .lab{font-size:12px;color:var(--dim);font-weight:700}
-.ov-chip .val{font-size:17px;font-weight:800;margin-top:2px}
-.ov-chip .val.ink{color:var(--world)}
-
-/* 快捷四宫格 */
-.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
-.quick .q{background:var(--surface);border-radius:var(--r-card);padding:13px 6px;text-align:center;
-  box-shadow:var(--shadow-card)}
-.quick .q .qb{width:44px;height:44px;border-radius:16px;margin:0 auto 8px;display:flex;align-items:center;justify-content:center}
-.quick .q span{font-size:12.5px;font-weight:700}
-.qb.b1{background:var(--c-cream);color:var(--world)}
-.qb.b2{background:#E7E7FA;color:var(--c-blue)}
-.qb.b3{background:#E2F3EA;color:var(--c-mint)}
-.qb.b4{background:#FBE7EE;color:var(--c-pink)}
-
-/* 流水列表 */
-.rows{margin-bottom:14px}
-.rows .row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
-.rows .row:last-child{border-bottom:0}
-.row .ricon{width:42px;height:42px;border-radius:15px;flex:0 0 auto;display:flex;align-items:center;justify-content:center}
-.row .meta{min-width:0}
-.row .meta .t{font-size:15px;font-weight:700}
-.row .meta .s{font-size:12px;color:var(--dim);margin-top:2px}
-.row .end{margin-left:auto;text-align:right}
-.row .end .amt{font-size:15px;font-weight:800}
-.row .end .amt.plus{color:var(--c-mint)}
-.row .end .time{font-size:11px;color:var(--faint);margin-top:2px}
-
-/* 可展开小结卡 */
-.recap .more{max-height:0;overflow:hidden;transition:max-height .38s var(--ease)}
-.recap.open .more{max-height:360px}
-.bar-row{margin-top:12px}
-.bar-row .bl{display:flex;justify-content:font-size:13px;font-weight:700;margin-bottom:6px}
-.bar-row .bl .pct{color:var(--dim)}
-.track{height:10px;border-radius:var(--r-pill);background:var(--canvas);overflow:hidden}
-.track i{display:block;height:100%;border-radius:var(--r-pill)}
-
-/* ── 预算页 ── */
-.budget-head{background:var(--surface);border-radius:var(--r-card);padding:20px;margin-bottom:14px;box-shadow:var(--shadow-card)}
-.budget-head .cap{font-size:13px;color:var(--dim);font-weight:700}
-.budget-head .big{font-size:32px;font-weight:800;margin:4px 0}
-.budget-list .bitem{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
-.budget-list .bitem:last-child{border-bottom:0}
-.bitem .bicon{width:38px;height:38px;border-radius:14px;flex:0 0 auto;display:flex;align-items:center;justify-content:center}
-.bitem .binfo{flex:1;min-width:0}
-.bitem .binfo .bt{font-size:14.5px;font-weight:700}
-.bitem .binfo .btrack{margin-top:7px}
-.bitem .bamt{font-size:12.5px;color:var(--dim);font-weight:700;white-space:nowrap}
-.bitem .bamt.warn{color:var(--world)}
-
-.nudge{display:flex;gap:12px;align-items:center;background:#FBE7EE;border-radius:var(--r-card);padding:15px;margin-bottom:14px}
-.nudge .nface{width:42px;height:42px;border-radius:14px;flex:0 0 auto;background:var(--surface);
-  display:flex;align-items:center;justify-content:center;color:var(--c-pink)}
-.nudge p{font-size:13.5px;line-height:1.55}
-.nudge p b{color:var(--world)}
-
-/* ── 攒钱页 ── */
-.streak{display:flex;align-items:center;gap:10px;background:var(--c-cream);border-radius:var(--r-card);
-  padding:14px 16px;margin-bottom:14px}
-.streak .flame{width:38px;height:38px;border-radius:14px;background:var(--world);color:var(--accent);
-  display:flex;align-items:center;justify-content:center}
-.streak .st-txt{font-size:14px;font-weight:700;line-height:1.4}
-.streak .st-txt small{display:block;color:var(--dim);font-weight:600;font-size:12px}
-
-.goal{margin-bottom:16px}
-.goal .gcover{position:relative;height:150px;overflow:hidden}
-.goal .gcover img{width:100%;height:100%;object-fit:cover}
-.goal .gbody{padding:16px 18px 18px}
-.goal .gtop{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.goal .gname{font-size:17px;font-weight:800}
-.goal .gamt{font-size:13px;color:var(--dim);font-weight:700}
-.goal .gamt b{color:var(--ink);font-size:15px}
-.goal .gtrack{margin:12px 0 14px}
-.goal .gfoot{display:flex;align-items:center;gap:10px}
-.checkin{flex:1;height:46px;border-radius:var(--r-pill);background:var(--world);color:#FFF6E6;
-  font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;gap:7px;
-  transition:transform .18s var(--ease),background .25s var(--ease)}
-.checkin:active{transform:scale(.97)}
-.checkin.done{background:var(--c-mint);color:#103A26}
-.gcoins{font-size:13px;font-weight:800;color:var(--world);display:flex;align-items:center;gap:5px}
-
-.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.badge{background:var(--surface);border-radius:var(--r-card);padding:14px 8px;text-align:center;box-shadow:var(--shadow-card)}
-.badge .bface{width:42px;height:42px;border-radius:var(--r-pill);margin:0 auto 8px;display:flex;align-items:center;justify-content:center}
-.badge .bn{font-size:12px;font-weight:700}
-.badge .bd{font-size:10.5px;color:var(--dim);margin-top:3px}
-.badge.locked{opacity:.45}
-
-/* ── 星球页 ── */
-.search{display:flex;align-items:center;gap:10px;background:var(--surface);border-radius:var(--r-pill);
-  padding:12px 16px;margin-bottom:16px;box-shadow:var(--shadow-card);color:var(--dim)}
-.search .ic{width:19px;height:19px}
-.search input{border:0;background:none;outline:none;font:inherit;font-size:14.5px;color:var(--ink);flex:1;min-height:24px}
-.planet-grid{display:grid;grid-template-columns:1fr;gap:14px;margin-bottom:16px}
-.guide{background:var(--surface);border-radius:var(--r-card);overflow:hidden;box-shadow:var(--shadow-card)}
-.guide .gcover{height:132px;position:relative}
-.guide .gcover img{width:100%;height:100%;object-fit:cover}
-.guide .gtag{position:absolute;left:12px;bottom:12px;background:rgba(255,253,248,.92);
-  border-radius:var(--r-pill);padding:5px 11px;font-size:11.5px;font-weight:800;color:var(--ink)}
-.guide .gbody{padding:14px 16px 16px;display:flex;gap:12px;align-items:center}
-.guide .gbody .gtxt{flex:1;min-width:0}
-.guide .gbody .gt{font-size:15px;font-weight:800;line-height:1.4}
-.guide .gbody .gs{font-size:12px;color:var(--dim);margin-top:4px}
-.bm{width:38px;height:38px;border-radius:13px;background:var(--canvas);color:var(--faint);flex:0 0 auto;
-  display:flex;align-items:center;justify-content:center;transition:color .2s,background .2s}
-.bm.on{background:var(--c-cream);color:var(--world)}
-
-.tip{background:#2E7A68;color:#F2FFFB;border-radius:var(--r-card);padding:18px;margin-bottom:14px}
-.tip .th{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;margin-bottom:8px}
-.tip p{font-size:13.5px;line-height:1.6;opacity:.95}
-
-/* ── 悬浮主操作（记一笔） ── */
-.fab{position:absolute;right:20px;bottom:calc(var(--tab) + 18px);z-index:48;height:54px;padding:0 22px;
-  border-radius:var(--r-pill);background:var(--accent);color:var(--ink);font-weight:800;font-size:15px;
-  display:flex;align-items:center;gap:8px;box-shadow:0 12px 28px -8px rgba(180,120,20,.5)}
-.fab:active{transform:scale(.96)}
-.fab .ic{width:20px;height:20px}
-
-/* ── 底部 tab ── */
-.tabbar{position:absolute;left:0;right:0;bottom:0;z-index:50;height:var(--tab);padding-bottom:env(safe-area-inset-bottom);
-  display:flex;align-items:stretch;background:var(--surface);border-top:1px solid var(--line)}
-.tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
-  font-size:11px;font-weight:700;color:var(--faint)}
-.tabbar button .ic{width:23px;height:23px}
-.tabbar button.on{color:var(--world)}
-.tabbar button.on .ic-wrap{background:var(--c-cream)}
-.tabbar .ic-wrap{width:42px;height:30px;border-radius:12px;display:flex;align-items:center;justify-content:center;transition:background .2s}
-
-/* ── 弹层（相对取景框定位） ── */
-.scrim{position:absolute;inset:0;z-index:88;background:rgba(46,27,18,.46);opacity:0;pointer-events:none;transition:opacity .28s var(--ease)}
-.scrim.on{opacity:1;pointer-events:auto}
-.modal{position:absolute;left:0;right:0;bottom:0;z-index:90;background:var(--canvas);border-radius:26px 26px 0 0;
-  padding:14px 20px calc(env(safe-area-inset-bottom) + 22px);max-height:82%;overflow-y:auto;
-  transform:translateY(100%);transition:transform .34s var(--ease)}
-.modal.on{transform:none}
-.modal .grab{width:38px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 16px}
-.modal h3{font-size:19px;font-weight:800;margin-bottom:4px}
-.modal .sub{font-size:13px;color:var(--dim);margin-bottom:18px}
-.amount{font-size:40px;font-weight:800;letter-spacing:-.01em;margin:6px 0 18px}
-.amount .cur{font-size:20px;color:var(--dim);margin-right:4px}
-.chip-row{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}
-.chip-row::-webkit-scrollbar{display:none}
-.chip-row .chip{flex:0 0 auto;padding:10px 12px;border-radius:var(--r-pill);background:var(--surface);
-  border:1px solid var(--line);font-size:13.5px;font-weight:700;color:var(--dim)}
-.chip-row .chip.on{background:var(--world);border-color:var(--world);color:#FFF6E6}
-.memo{display:flex;align-items:center;gap:10px;background:var(--surface);border-radius:var(--r-control);
-  padding:13px 15px;margin-bottom:18px}
-.memo input{flex:1;border:0;background:none;outline:none;font:inherit;font-size:14.5px;min-height:24px}
-.modal-actions{display:flex;gap:12px}
-.modal-actions .cam{width:52px;height:52px;border-radius:var(--r-control);background:var(--surface);
-  border:1px dashed var(--line);display:flex;align-items:center;justify-content:center;color:var(--dim)}
-.modal-actions .save{flex:1;height:52px;border-radius:var(--r-pill);background:var(--world);color:#FFF6E6;font-weight:800;font-size:16px}
-.modal-actions .save:active{transform:scale(.98)}
-
-/* ── Toast ── */
-.toast{position:absolute;left:50%;bottom:calc(var(--tab) + 28px);z-index:70;transform:translate(-50%,14px);opacity:0;
-  pointer-events:none;max-width:80%;padding:12px 18px;border-radius:var(--r-pill);
-  background:var(--ink);color:#FFF6E6;font-size:13.5px;line-height:1.5;
-  transition:opacity .28s var(--ease),transform .28s var(--ease);box-shadow:var(--shadow-soft)}
-.toast.on{opacity:1;transform:translate(-50%,0)}
-
-/* ── 二级子页面（全屏右滑入，柔和过渡） ── */
-.subpage{position:absolute;inset:0;z-index:60;background:var(--canvas);overflow-y:auto;scrollbar-width:none;
-  opacity:0;visibility:hidden;transform:translateX(100%);
-  transition:transform .34s var(--ease),opacity .26s var(--ease),visibility .26s;
-  padding:calc(env(safe-area-inset-top) + 56px) 20px calc(env(safe-area-inset-bottom) + 32px)}
-.subpage.on{opacity:1;visibility:visible;transform:none}
-.subpage::-webkit-scrollbar{display:none}
-.sub-head{display:flex;align-items:center;gap:12px;margin-bottom:18px}
-.sub-head h2{font-size:20px;font-weight:800}
-.sub-head .spacer{margin-left:auto}
-.back-btn{width:38px;height:38px;border-radius:var(--r-pill);background:var(--surface);
-  display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-card);flex:0 0 auto}
-.back-btn .ic{width:20px;height:20px}
-
-.form-field{background:var(--surface);border-radius:var(--r-control);padding:13px 15px;margin-bottom:12px}
-.form-field .fl{font-size:12px;color:var(--dim);font-weight:700;margin-bottom:6px}
-.form-field .fv{font-size:15.5px;font-weight:700}
-.form-field .ph{font-size:15px;color:var(--faint);font-weight:600}
-
-.kv{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
-.kv:last-child{border-bottom:0}
-.kv .kl{font-size:14px;color:var(--dim);font-weight:700}
-.kv .kv-v{font-size:14.5px;font-weight:700}
-
-.menu-row{display:flex;align-items:center;gap:13px;padding:15px 0;border-bottom:1px solid var(--line)}
-.menu-row:last-child{border-bottom:0}
-.menu-row .micon{width:40px;height:40px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
-.menu-row .mt{flex:1;min-width:0}
-.menu-row .mt .t{font-size:15px;font-weight:700}
-.menu-row .mt .s{font-size:12px;color:var(--faint);margin-top:2px}
-.menu-row .chev{color:var(--faint)}
-
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:10px}
-.cal i{aspect-ratio:1;border-radius:10px;background:var(--canvas)}
-.cal i.done{background:var(--c-mint)}
-.cal i.on{background:var(--c-gold)}
-
-.cover-pick{display:flex;gap:10px;margin-bottom:12px}
-.cover-pick .cp{flex:1;height:84px;border-radius:var(--r-control);overflow:hidden;border:2px solid transparent}
-.cover-pick .cp.on{border-color:var(--world)}
-.cover-pick img{width:100%;height:100%;object-fit:cover}
-
-.result-hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:36px 0 24px}
-.result-hero .ring{width:84px;height:84px;border-radius:var(--r-pill);background:#E2F3EA;color:var(--c-mint);
-  display:flex;align-items:center;justify-content:center;margin-bottom:16px}
-.big-amt{font-size:36px;font-weight:800;margin:6px 0}
-
-.switch{width:46px;height:28px;border-radius:var(--r-pill);background:var(--line);position:relative;flex:0 0 auto}
-.switch.on{background:var(--c-mint)}
-.switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:var(--r-pill);background:#FFFDF8;transition:left .22s var(--ease)}
-.switch.on::after{left:21px}
-
-/* ── 内容丰富组件 ── */
-.topic-chips{display:flex;gap:9px;overflow-x:auto;scrollbar-width:none;margin-bottom:16px}
-.topic-chips::-webkit-scrollbar{display:none}
-.topic-chips .tc{flex:0 0 auto;padding:10px 12px;border-radius:var(--r-pill);background:var(--surface);
-  border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--dim)}
-.topic-chips .tc.on{background:var(--world);border-color:var(--world);color:#FFF6E6}
-
-.mini-bars{display:flex;align-items:flex-end;gap:7px;height:72px;margin-top:10px}
-.mini-bars i{flex:1;border-radius:7px 7px 3px 3px;background:var(--c-cream)}
-.mini-bars i.hot{background:var(--c-pink)}
-.mini-bars-labels{display:flex;gap:7px;margin-top:6px}
-.mini-bars-labels span{flex:1;text-align:center;font-size:10.5px;color:var(--faint);font-weight:700}
-
-.milestone{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
-.milestone:last-child{border-bottom:0}
-.milestone .mdot{width:30px;height:30px;border-radius:var(--r-pill);flex:0 0 auto;display:flex;align-items:center;justify-content:center}
-.milestone .mtxt{flex:1}
-.milestone .mtxt .t{font-size:14px;font-weight:700}
-.milestone .mtxt .s{font-size:12px;color:var(--dim);margin-top:2px}
-.milestone .mamt{font-size:13px;font-weight:800;color:var(--c-mint)}
-
-.comment{display:flex;gap:11px;padding:13px 0;border-bottom:1px solid var(--line)}
-.comment:last-child{border-bottom:0}
-.avatar-sm{width:34px;height:34px;border-radius:var(--r-pill);background:var(--c-cream);color:var(--world);
-  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex:0 0 auto}
-.comment .ctxt{flex:1;min-width:0}
-.comment .ctxt .cn{font-size:13px;font-weight:700}
-.comment .ctxt .cc{font-size:13px;line-height:1.55;margin-top:3px}
-.comment .ctxt .ct{font-size:11px;color:var(--faint);margin-top:4px}
-
-.versus{display:flex;gap:12px}
-.versus .vcol{flex:1}
-.versus .vcol .vl{font-size:12px;color:var(--dim);font-weight:700;margin-bottom:8px}
-.versus .vcol .vrow{display:flex;align-items:center;gap:8px;margin-bottom:10px}
-.versus .vcol .vrow .vn{width:52px;font-size:12px;font-weight:700}
-.versus .vcol .vrow .vt{flex:1;height:10px;border-radius:var(--r-pill);background:var(--canvas);overflow:hidden}
-.versus .vcol .vrow .vt i{display:block;height:100%;border-radius:var(--r-pill)}
-
-.level-card{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,var(--c-cream),#FBE7EE);
-  border-radius:var(--r-card);padding:16px 18px;margin-bottom:14px}
-.level-card .lvl{width:50px;height:50px;border-radius:16px;background:var(--world);color:var(--accent);
-  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;flex:0 0 auto}
-.level-card .linfo{flex:1}
-.level-card .linfo .lt{font-size:15px;font-weight:800}
-.level-card .linfo .ls{font-size:12px;color:var(--dim);margin-top:3px}
-.level-card .ltrack{margin-top:7px}
-
-/* 首页今日待办 / 推荐 */
-.todo-card{background:var(--surface);border-radius:var(--r-card);box-shadow:var(--shadow-card);margin-bottom:16px;overflow:hidden}
-.todo-row{display:flex;align-items:center;gap:13px;padding:14px 16px;border-bottom:1px solid var(--line)}
-.todo-row:last-child{border-bottom:0}
-.todo-row .ticon{width:40px;height:40px;border-radius:14px;flex:0 0 auto;display:flex;align-items:center;justify-content:center}
-.todo-row .ttxt{flex:1;min-width:0}
-.todo-row .ttxt .t{font-size:14.5px;font-weight:700}
-.todo-row .ttxt .s{font-size:12px;color:var(--dim);margin-top:2px}
-.todo-row .go{font-size:12.5px;font-weight:800;color:var(--world);display:flex;align-items:center;gap:4px;flex:0 0 auto}
-.rec-mini{display:flex;gap:13px;background:var(--surface);border-radius:var(--r-card);box-shadow:var(--shadow-card);padding:13px;margin-bottom:16px;align-items:center}
-.rec-mini .rcov{width:72px;height:60px;border-radius:14px;overflow:hidden;flex:0 0 auto}
-.rec-mini .rcov img{width:100%;height:100%;object-fit:cover}
-.rec-mini .rtxt{flex:1;min-width:0}
-.rec-mini .rtxt .rt{font-size:14.5px;font-weight:800;line-height:1.4}
-.rec-mini .rtxt .rs{font-size:12px;color:var(--dim);margin-top:3px}
-.dot{width:8px;height:8px;border-radius:var(--r-pill);background:var(--world);flex:0 0 auto}
-
-/* 骨架屏 */
-.skel{background:linear-gradient(90deg,var(--surface),var(--line),var(--surface));background-size:200% 100%;
-  animation:sh 1.2s linear infinite;border-radius:var(--r-card)}
-@keyframes sh{to{background-position:-200% 0}}
-@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-.floaty{animation:floaty 4s ease-in-out infinite}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-
-#amountNum{font:inherit;color:var(--ink);width:82%;border:0;background:transparent;outline:none;font-variant-numeric:tabular-nums} #amountNum:focus{border-bottom:2px solid var(--world)}
-.entry-types{display:flex;gap:8px;margin:8px 0}.entry-types button{padding:8px 20px;border-radius:12px;background:var(--surface);min-height:44px}.entry-types .on{background:var(--world-deep);color:white}.entry-error{color:var(--world-deep);font-size:13px;min-height:20px}.chip-row .chip{min-height:44px}.chip-row .chip.on{background:var(--world-deep)}.form-field input{font:inherit;width:100%;border:0;background:transparent;color:var(--ink);min-height:44px}.back-btn{min-width:44px;min-height:44px}button:focus-visible{outline:2px solid var(--world-deep);outline-offset:2px}.panel.reverse{animation-direction:reverse} .budget-summary{margin-top:10px;font-size:14px;font-weight:700;color:var(--world-deep)} .toast{z-index:100} .new-record{border-bottom:1px solid var(--line)}
-</style>
-</head>
-<body>
-<div class="stage"><div id="app">
-  <div class="notch"></div>
-
-  <div class="statusbar">
-    <span>10:15</span>
-    <span class="sb-r"><i class="sig"></i><i class="wifi"></i><i class="bat"></i></span>
-  </div>
-
-  <div class="topbar" id="topbar"></div>
-
-  <div id="flow">
-
-    <!-- ════════════ 面板一 · 账单（首页） ════════════ -->
-    <section class="panel" data-panel="home">
-      <div class="hero-band">
-        <svg class="deco c1" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128 24a104 104 0 1 0 0 208 104 104 0 0 0 0-208Zm0 34a70 70 0 1 1 0 140 70 70 0 0 1 0-140ZM96 96h64v64H96z" fill-rule="evenodd"/></svg>
-        <svg class="deco c2" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128 40c18 30 60 40 60 84a60 60 0 0 1-120 0c0-44 42-54 60-84Z"/></svg>
-        <div class="hello">下午好，同学<b>今天也要把钱袋捂好呀</b></div>
-        <div class="hero-cat floaty"><img src="assets/cat-hero.jpg" alt="招财猫 IP"></div>
-      </div>
-
-      <div class="card overview">
-        <div class="pad">
-          <div class="cap" style="font-size:13px;color:var(--dim);font-weight:700">今日支出（元）</div>
-          <div class="big"><span class="unit">¥</span><span id="todaySpent">22.40</span></div><div class="budget-summary" id="homeBudget">本月剩余预算 ¥628.50</div>
-          <div class="ov-row">
-            <div class="ov-chip"><div class="lab">今日收入</div><div class="val">+¥0.00</div></div>
-            <div class="ov-chip"><div class="lab">待记一笔</div><div class="val ink">1 笔</div></div>
-            <div class="ov-chip"><div class="lab">连续打卡</div><div class="val">12 天</div></div>
-          </div>
-          <div style="font-size:12.5px;color:var(--dim);margin-top:12px;line-height:1.5">记下每一笔消费，及时了解预算变化。</div>
-        </div>
-      </div>
-
-      <div class="quick">
-        <button class="q" data-open-modal><div class="qb b1"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM184,136H136v48a8,8,0,0,1-16,0V136H72a8,8,0,0,1,0-16h48V72a8,8,0,0,1,16,0v48h48a8,8,0,0,1,0,16Z"/></svg></div><span>记一笔</span></button>
-        <button class="q" data-toast="拍照识别小票，自动填入分类和金额"><div class="qb b2"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M208,56H180.28L166.65,35.56A8,8,0,0,0,160,32H96a8,8,0,0,0-6.65,3.56L75.71,56H48A24,24,0,0,0,24,80V192a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V80A24,24,0,0,0,208,56Zm-44,76a36,36,0,1,1-36-36A36,36,0,0,1,164,132Z"/></svg></div><span>拍照记账</span></button>
-        <button class="q" data-go-tab="goal"><div class="qb b3"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M173.79,51.48a221.25,221.25,0,0,0-41.67-34.34,8,8,0,0,0-8.24,0A221.25,221.25,0,0,0,82.21,51.48C54.59,80.48,40,112.47,40,144a88,88,0,0,0,176,0C216,112.47,201.41,80.48,173.79,51.48ZM96,184c0-27.67,22.53-47.28,32-54.3,9.48,7,32,26.63,32,54.3a32,32,0,0,1-64,0Z"/></svg></div><span>去打卡</span></button>
-        <button class="q" data-go-tab="planet"><div class="qb b4"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M232,104a8,8,0,0,0,8-8V64a16,16,0,0,0-16-16H32A16,16,0,0,0,16,64V96a8,8,0,0,0,8,8,24,24,0,0,1,0,48,8,8,0,0,0-8,8v32a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V160a8,8,0,0,0-8-8,24,24,0,0,1,0-48ZM32,167.2a40,40,0,0,0,0-78.4V64H88V192H32Z"/></svg></div><span>省钱攻略</span></button>
-      </div>
-
-      <div class="sec-h"><h3>最近账单</h3><button class="more-link" data-go-tab="budget">全部<svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M221.66,133.66l-72,72A8,8,0,0,1,136,200V136H40a8,8,0,0,1,0-16h96V56a8,8,0,0,1,13.66-5.66l72,72A8,8,0,0,1,221.66,133.66Z"/></svg></button></div>
-      <div class="card rows pad">
-        <div class="row" data-open-sub="sub-bill">
-          <div class="ricon" style="background:#E2F3EA;color:var(--c-mint)"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M216,40V224a8,8,0,0,1-16,0V176H152a8,8,0,0,1-8-8,268.75,268.75,0,0,1,7.22-56.88c9.78-40.49,28.32-67.63,53.63-78.47A8,8,0,0,1,216,40Zm-96.11-1.31a8,8,0,1,0-15.78,2.63L111.89,88H88V40a8,8,0,0,0-16,0V88H48.11l7.78-46.68a8,8,0,1,0-15.78-2.63l-8,48A8.17,8.17,0,0,0,32,88a48.07,48.07,0,0,0,40,47.32V224a8,8,0,0,0,16,0V135.32A48.07,48.07,0,0,0,128,88a8.17,8.17,0,0,0-.11-1.31Z"/></svg></div>
-          <div class="meta"><div class="t">食堂午餐</div><div class="s">餐饮外卖 · 今天 12:20</div></div>
-          <div class="end"><div class="amt">-12.50</div><div class="time">午饭</div></div>
-        </div>
-        <div class="row" data-open-sub="sub-bill">
-          <div class="ricon" style="background:#FBE7EE;color:var(--c-pink)"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm-88,96A48.05,48.05,0,0,1,80,88a8,8,0,0,1,16,0,32,32,0,0,0,64,0,8,8,0,0,1,16,0A48.05,48.05,0,0,1,128,136Z"/></svg></div>
-          <div class="meta"><div class="t">果茶奶茶</div><div class="s">奶茶零食 · 今天 14:05</div></div>
-          <div class="end"><div class="amt">-9.90</div><div class="time">下午茶</div></div>
-        </div>
-      </div>
-
-      <div class="todo-card" style="margin-top:16px">
-        <div class="todo-row" data-go-tab="goal">
-          <div class="ticon" style="background:var(--c-cream);color:var(--world)"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M173.79,51.48a221.25,221.25,0,0,0-41.67-34.34,8,8,0,0,0-8.24,0A221.25,221.25,0,0,0,82.21,51.48C54.59,80.48,40,112.47,40,144a88,88,0,0,0,176,0C216,112.47,201.41,80.48,173.79,51.48ZM96,184c0-27.67,22.53-47.28,32-54.3,9.48,7,32,26.63,32,54.3a32,32,0,0,1-64,0Z"/></svg></div>
-          <div class="ttxt"><div class="t">今日打卡还没做</div><div class="s">连续 12 天，今天打卡可再得 ¥20 攒钱金</div></div>
-          <span class="go">去打卡<svg class="ic" viewBox="0 0 256 256" fill="currentColor" style="width:15px;height:15px"><path d="M95.6,56.6a8,8,0,0,1,11.3,0l57.6,57.6a8,8,0,0,1,0,11.3l-57.6,57.6a8,8,0,1,1-11.3-11.3L143.88,120l-48.28-48.1A8,8,0,0,1,95.6,56.6Z"/></svg></span>
-        </div>
-        <div class="todo-row" data-open-modal>
-          <div class="ticon" style="background:#E7E7FA;color:var(--c-blue)"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM184,136H136v48a8,8,0,0,1-16,0V136H72a8,8,0,0,1,0-16h48V72a8,8,0,0,1,16,0v48h48a8,8,0,0,1,0,16Z"/></svg></div>
-          <div class="ttxt"><div class="t">有 1 笔花销没记</div><div class="s">昨晚的奶茶 ¥9.90 还在待记账里</div></div>
-          <span class="go">去补上<svg class="ic" viewBox="0 0 256 256" fill="currentColor" style="width:15px;height:15px"><path d="M95.6,56.6a8,8,0,0,1,11.3,0l57.6,57.6a8,8,0,0,1,0,11.3l-57.6,57.6a8,8,0,1,1-11.3-11.3L143.88,120l-48.28-48.1A8,8,0,0,1,95.6,56.6Z"/></svg></span>
-        </div>
-      </div>
-    </section>
-
-    <!-- ════════════ 面板二 · 预算 ════════════ -->
-    <section class="panel off" data-panel="budget">
-      <div class="budget-head">
-        <div class="cap">本月预算（元）</div>
-        <div class="big">¥628.50 <span style="font-size:14px;color:var(--dim);font-weight:700">剩余</span></div>
-        <div class="bar-row" style="margin:0"><div class="track" style="height:12px"><i style="width:68%;background:var(--world)"></i></div></div>
-        <div style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--dim);margin-top:8px;font-weight:700"><span>已用 ¥1,371.50</span><span>68%</span></div>
-      </div>
-
-      <div class="nudge">
-        <div class="nface"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M168,224a8,8,0,0,1-8,8H96a8,8,0,1,1,0-16h64A8,8,0,0,1,168,224Zm53.81-48.06C216.25,166.38,208,139.33,208,104a80,80,0,1,0-160,0c0,35.34-8.26,62.38-13.81,71.94A16,16,0,0,0,48,200H208a16,16,0,0,0,13.8-24.06Z"/></svg></div>
-        <p>这周<b>奶茶零食</b>花得有点快哦，明天可以先从食堂带杯温水，省下的都是攒旅行的钱。</p>
-      </div>
-
-      <div class="card pad" style="margin-bottom:14px">
-      <div class="sec-h" style="margin:0 0 12px"><h3>本月 vs 上月</h3><span style="font-size:12px;color:#5DA078;font-weight:800">↓ 8.5%</span></div>
-      <div class="versus">
-        <div class="vcol">
-          <div class="vl">本月</div>
-          <div class="vrow"><span class="vn">餐饮</span><div class="vt"><i style="width:82%;background:var(--c-mint)"></i></div></div>
-          <div class="vrow"><span class="vn">网购</span><div class="vt"><i style="width:64%;background:var(--c-blue)"></i></div></div>
-          <div class="vrow"><span class="vn">零食</span><div class="vt"><i style="width:45%;background:var(--c-pink)"></i></div></div>
-        </div>
-        <div class="vcol">
-          <div class="vl">上月</div>
-          <div class="vrow"><span class="vn">餐饮</span><div class="vt"><i style="width:90%;background:#BCDCCB"></i></div></div>
-          <div class="vrow"><span class="vn">网购</span><div class="vt"><i style="width:78%;background:#C9C9F2"></i></div></div>
-          <div class="vrow"><span class="vn">零食</span><div class="vt"><i style="width:60%;background:#F6C9D9"></i></div></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="card budget-list pad">
-        <div class="bitem" data-open-sub="sub-budget-cat">
-          <div class="bicon" style="background:#E2F3EA;color:var(--c-mint)"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M216,40V224a8,8,0,0,1-16,0V176H152a8,8,0,0,1-8-8,268.75,268.75,0,0,1,7.22-56.88c9.78-40.49,28.32-67.63,53.63-78.47A8,8,0,0,1,216,40Z"/></svg></div>
-          <div class="binfo"><div class="bt">餐饮外卖</div><div class="btrack"><div class="track"><i style="width:82%;background:var(--c-mint)"></i></div></div></div>
-          <div class="bamt warn">574/700</div>
-        </div>
-        <div class="bitem" data-toast="该分类预算详情暂未开放，先看看餐饮外卖的">
-          <div class="bicon" style="background:#E7E7FA;color:var(--c-blue)"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm-88,96A48.05,48.05,0,0,1,80,88a8,8,0,0,1,16,0,32,32,0,0,0,64,0,8,8,0,0,1,16,0A48.05,48.05,0,0,1,128,136Z"/></svg></div>
-          <div class="binfo"><div class="bt">网购服饰</div><div class="btrack"><div class="track"><i style="width:64%;background:var(--c-blue)"></i></div></div></div>
-          <div class="bamt">320/500</div>
-        </div>
-        <div class="bitem" data-toast="奶茶零食本周用掉 45%，再忍忍就达标">
-          <div class="bicon" style="background:#FBE7EE;color:var(--c-pink)"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M173.79,51.48a221.25,221.25,0,0,0-41.67-34.34,8,8,0,0,0-8.24,0A221.25,221.25,0,0,0,82.21,51.48C54.59,80.48,40,112.47,40,144a88,88,0,0,0,176,0C216,112.47,201.41,80.48,173.79,51.48ZM96,184c0-27.67,22.53-47.28,32-54.3,9.48,7,32,26.63,32,54.3a32,32,0,0,1-64,0Z"/></svg></div>
-          <div class="binfo"><div class="bt">奶茶零食</div><div class="btrack"><div class="track"><i style="width:45%;background:var(--c-pink)"></i></div></div></div>
-          <div class="bamt">90/200</div>
-        </div>
-        <div class="bitem" data-toast="聚餐社交本月还剩 ¥210，约饭可以提前 AA">
-          <div class="bicon" style="background:var(--c-cream);color:var(--world)"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M232,104a8,8,0,0,0,8-8V64a16,16,0,0,0-16-16H32A16,16,0,0,0,16,64V96a8,8,0,0,0,8,8,24,24,0,0,1,0,48,8,8,0,0,0-8,8v32a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V160a8,8,0,0,0-8-8,24,24,0,0,1,0-48Z"/></svg></div>
-          <div class="binfo"><div class="bt">聚餐社交</div><div class="btrack"><div class="track"><i style="width:30%;background:var(--c-gold)"></i></div></div></div>
-          <div class="bamt">90/300</div>
-        </div>
-        <div class="bitem" data-toast="学习资料本月只花了 18%，预算很宽裕">
-          <div class="bicon" style="background:#E2F3EA;color:var(--c-teal)"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M232,48H168a32,32,0,0,0-32,32v87.73a8.17,8.17,0,0,1-7.47,8.25,8,8,0,0,1-8.53-8V80A32,32,0,0,0,88,48H24a8,8,0,0,0-8,8V200a8,8,0,0,0,8,8H96a24,24,0,0,1,24,23.94,7.9,7.9,0,0,0,5.12,7.55A8,8,0,0,0,136,232a24,24,0,0,1,24-24h72a8,8,0,0,0,8-8V56A8,8,0,0,0,232,48Z"/></svg></div>
-          <div class="binfo"><div class="bt">学习资料</div><div class="btrack"><div class="track"><i style="width:18%;background:var(--c-teal)"></i></div></div></div>
-          <div class="bamt">27/150</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ════════════ 面板三 · 攒钱计划 ════════════ -->
-    <section class="panel off" data-panel="goal">
-      <div class="streak">
-        <div class="flame"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M173.79,51.48a221.25,221.25,0,0,0-41.67-34.34,8,8,0,0,0-8.24,0A221.25,221.25,0,0,0,82.21,51.48C54.59,80.48,40,112.47,40,144a88,88,0,0,0,176,0C216,112.47,201.41,80.48,173.79,51.48ZM96,184c0-27.67,22.53-47.28,32-54.3,9.48,7,32,26.63,32,54.3a32,32,0,0,1-64,0Z"/></svg></div>
-        <div class="st-txt">已连续打卡 12 天<small>招财猫说：再坚持一下，愿望更近啦</small></div>
-      </div>
-
-      <div class="card pad" style="margin-bottom:16px">
-        <div style="display:flex;justify-content:space-between;align-items:baseline">
-          <div><div style="font-size:13px;color:var(--dim);font-weight:700">本月已存入</div><div class="big" style="font-size:26px;font-weight:800;margin-top:2px">¥360.00</div></div>
-          <div style="text-align:right"><div style="font-size:12px;color:var(--dim);font-weight:700">月目标</div><div style="font-size:16px;font-weight:800;margin-top:2px">¥500</div></div>
-        </div>
-        <div class="track" style="margin-top:12px;height:12px"><i style="width:72%;background:var(--c-teal)"></i></div>
-        <div style="font-size:12.5px;color:var(--dim);font-weight:700;margin-top:8px">还差 ¥140，按打卡节奏月底能超额完成</div>
-      </div>
-
-      <article class="card goal" data-expand data-open-sub="sub-goal-detail">
-        <div class="gcover"><img src="assets/goal-travel.jpg" alt="云南旅行攒钱目标"></div>
-        <div class="gbody">
-          <div class="gtop"><div class="gname">毕业去云南旅行</div><div class="gamt"><b>¥3,100</b> / ¥5,000</div></div>
-          <div class="gtrack"><div class="track"><i style="width:62%;background:var(--c-gold)"></i></div></div>
-          <div class="gfoot">
-            <button class="checkin" data-checkin><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm-12.6,149.4-34.6-34.6,11.3-11.3,23.3,23.3,52.6-52.6,11.3,11.3Z"/></svg><span>今日打卡</span></button>
-            <div class="gcoins"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M184,89.57V84c0-25.08-37.83-44-88-44S8,58.92,8,84v40c0,20.89,26.25,37.49,64,42.46V172c0,25.08,37.83,44,88,44s88-18.92,88-44V132C248,111.3,222.58,94.68,184,89.57Z"/></svg>+¥20</div>
-          </div>
-        </div>
-      </article>
-
-      <article class="card goal" data-open-sub="sub-goal-detail">
-        <div class="gcover"><img src="assets/goal-gadget.jpg" alt="降噪耳机攒钱目标"></div>
-        <div class="gbody">
-          <div class="gtop"><div class="gname">降噪耳机</div><div class="gamt"><b>¥420</b> / ¥1,200</div></div>
-          <div class="gtrack"><div class="track"><i style="width:35%;background:var(--c-pink)"></i></div></div>
-        </div>
-      </article>
-
-      <div class="sec-h"><h3>成就徽章</h3></div>
-      <div class="badges">
-        <div class="badge"><div class="bface" style="background:var(--c-cream);color:var(--world)"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M216,96A88,88,0,1,0,72,163.83V240a8,8,0,0,0,11.58,7.16L128,225l44.43,22.21A8.07,8.07,0,0,0,176,248a8,8,0,0,0,8-8V163.83A87.85,87.85,0,0,0,216,96ZM56,96a72,72,0,1,1,72,72A72.08,72.08,0,0,1,56,96Z"/></svg></div><div class="bn">初来乍到</div><div class="bd">记满 5 笔</div></div>
-        <div class="badge"><div class="bface" style="background:#E2F3EA;color:var(--c-mint)"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M173.79,51.48a221.25,221.25,0,0,0-41.67-34.34,8,8,0,0,0-8.24,0A221.25,221.25,0,0,0,82.21,51.48C54.59,80.48,40,112.47,40,144a88,88,0,0,0,176,0C216,112.47,201.41,80.48,173.79,51.48Z"/></svg></div><div class="bn">连续 7 天</div><div class="bd">打卡一周</div></div>
-        <div class="badge locked"><div class="bface" style="background:var(--canvas);color:var(--faint)"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M221.87,83.16A104.1,104.1,0,1,1,195.67,49l22.67-22.68a8,8,0,0,1,11.32,11.32L167.6,99.71h0l-37.71,37.71-23.95,23.95a40,40,0,0,0,62-35.67,8,8,0,1,1,16-.9,56,56,0,0,1-95.5,42.79h0a56,56,0,0,1,73.13-84.43L184.3,60.39a87.88,87.88,0,1,0,23.13,29.67,8,8,0,0,1,14.44-6.9Z"/></svg></div><div class="bn">攒钱达人</div><div class="bd">存满 ¥3,000</div></div>
-      </div>
-      <button class="checkin" style="width:100%;margin-top:6px" data-open-sub="sub-goal-new">＋ 新建一个攒钱目标</button>
-    </section>
-
-    <!-- ════════════ 面板四 · 省钱星球 ════════════ -->
-    <section class="panel off" data-panel="planet">
-      <div class="search">
-        <svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M168,112a56,56,0,1,1-56-56A56,56,0,0,1,168,112Zm61.66,117.66a8,8,0,0,1-11.32,0l-50.06-50.07a88,88,0,1,1,11.32-11.31l50.06,50.06A8,8,0,0,1,229.66,229.66ZM112,184a72,72,0,1,0-72-72A72.08,72.08,0,0,0,112,184Z"/></svg>
-        <input type="text" placeholder="搜食堂、比价、教材攻略…" aria-label="搜索攻略">
-      </div>
-
-      <div class="topic-chips">
-        <button class="tc on">全部</button><button class="tc">食堂吃饭</button><button class="tc">网购比价</button><button class="tc">教材二手</button><button class="tc">兼职赚钱</button><button class="tc">宿舍省钱</button>
-      </div>
-
-      <div class="planet-grid">
-        <article class="guide" data-open-sub="sub-guide">
-          <div class="gcover"><img src="assets/guide-canteen.jpg" alt="食堂打饭攻略"><span class="gtag">食堂 · 刚需</span></div>
-          <div class="gbody">
-            <div class="gtxt"><div class="gt">食堂怎么打饭最划算</div><div class="gs">两荤一素搭配，避开高价窗口，一顿控制在 12 元内</div></div>
-            <button class="bm" data-bookmark aria-label="收藏"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M184,32H72A16,16,0,0,0,56,48V224a8,8,0,0,0,12.24,6.78L128,193.43l59.77,37.35A8,8,0,0,0,200,224V48A16,16,0,0,0,184,32Z"/></svg></button>
-          </div>
-        </article>
-
-        <article class="guide" data-open-sub="sub-guide">
-          <div class="gcover"><img src="assets/guide-shop.jpg" alt="网购比价攻略"><span class="gtag">网购 · 比价</span></div>
-          <div class="gbody">
-            <div class="gtxt"><div class="gt">网购比价避坑指南</div><div class="gs">先加购物车等三天，跨平台比价，凑满减不如凑刚需</div></div>
-            <button class="bm" data-bookmark aria-label="收藏"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M184,32H72A16,16,0,0,0,56,48V224a8,8,0,0,0,12.24,6.78L128,193.43l59.77,37.35A8,8,0,0,0,200,224V48A16,16,0,0,0,184,32Z"/></svg></button>
-          </div>
-        </article>
-
-        <article class="guide" data-open-sub="sub-guide">
-          <div class="gcover"><img src="assets/guide-book.jpg" alt="教材购买攻略"><span class="gtag">学习 · 省钱</span></div>
-          <div class="gbody">
-            <div class="gtxt"><div class="gt">教材二手与电子版攻略</div><div class="gs">学长学姐闲置群、图书馆借阅、正版电子书三个渠道对比</div></div>
-            <button class="bm" data-bookmark aria-label="收藏"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M184,32H72A16,16,0,0,0,56,48V224a8,8,0,0,0,12.24,6.78L128,193.43l59.77,37.35A8,8,0,0,0,200,224V48A16,16,0,0,0,184,32Z"/></svg></button>
-          </div>
-        </article>
-      </div>
-
-      <div class="tip">
-        <div class="th"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M223.45,40.07a8,8,0,0,0-7.52-7.52C139.8,28.08,78.82,51,52.82,94a87.09,87.09,0,0,0-12.76,49A101.72,101.72,0,0,0,46.7,175.2a4,4,0,0,0,6.61,1.43l85-86.3a8,8,0,0,1,11.32,11.32L56.74,195.94,42.55,210.13a8.2,8.2,0,0,0-.6,11.1,8,8,0,0,0,11.71.43l16.79-16.79c14.14,6.84,28.41,10.57,42.56,11.07q1.67.06,3.33.06A86.93,86.93,0,0,0,162,203.18C205,177.18,227.93,116.21,223.45,40.07Z"/></svg>理财小课堂</div>
-        <p>分清刚需和冲动：下单前先等 10 分钟，问问自己这周是不是真的需要。会花钱，比会省钱更重要。</p>
-      </div>
-    </section>
-  </div>
-
-  <!-- 悬浮主操作 -->
-  <button class="fab" data-open-modal><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM184,136H136v48a8,8,0,0,1-16,0V136H72a8,8,0,0,1,0-16h48V72a8,8,0,0,1,16,0v48h48a8,8,0,0,1,0,16Z"/></svg>记一笔</button>
-
-  <!-- 底部 tab -->
-  <nav class="tabbar">
-    <button class="on" data-go="home"><span class="ic-wrap"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M216,64H56a8,8,0,0,1,0-16H192a8,8,0,0,0,0-16H56A24,24,0,0,0,32,56V184a24,24,0,0,0,24,24H216a16,16,0,0,0,16-16V80A16,16,0,0,0,216,64Zm-36,80a12,12,0,1,1,12-12A12,12,0,0,1,180,144Z"/></svg></span>账单</button>
-    <button data-go="budget"><span class="ic-wrap"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,16a88,88,0,0,1,71.87,37.27L128,118.76Zm0,176a88,88,0,0,1-71.87-37.27L207.89,91.12A88,88,0,0,1,128,216Z"/></svg></span>预算</button>
-    <button data-go="goal"><span class="ic-wrap"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M226,88.08c-.4-1-.82-2-1.25-3a87.93,87.93,0,0,0-30.17-37H216a8,8,0,0,0,0-16H112a88.12,88.12,0,0,0-87.72,81A32,32,0,0,0,0,144a8,8,0,0,0,16,0,16,16,0,0,1,8.57-14.16A87.69,87.69,0,0,0,46,178.22l12.56,35.16A16,16,0,0,0,73.64,224H86.36a16,16,0,0,0,15.07-10.62l1.92-5.38h57.3l1.92,5.38A16,16,0,0,0,177.64,224h12.72a16,16,0,0,0,15.07-10.62L221.64,168H224a24,24,0,0,0,24-24V112A24,24,0,0,0,226,88.08ZM152,72H112a8,8,0,0,1,0-16h40a8,8,0,0,1,0,16Zm28,56a12,12,0,1,1,12-12A12,12,0,0,1,180,128Z"/></svg></span>攒钱</button>
-    <button data-go="planet"><span class="ic-wrap"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M101.85,191.14C97.34,201,82.29,224,40,224a8,8,0,0,1-8-8c0-42.29,23-57.34,32.86-61.85a8,8,0,0,1,6.64,14.56c-6.43,2.93-20.62,12.36-23.12,38.91,26.55-2.5,36-16.69,38.91-23.12a8,8,0,1,1,14.56,6.64Zm122-144a16,16,0,0,0-15-15c-12.58-.75-44.73.4-71.4,27.07h0L88,108.7A8,8,0,0,1,76.67,97.39l26.56-26.57A4,4,0,0,0,100.41,64H74.35A15.9,15.9,0,0,0,63,68.68L28.7,103a16,16,0,0,0,9.07,27.16l38.47,5.37,44.21,44.21,5.37,38.49a15.94,15.94,0,0,0,10.78,12.92,16.11,16.11,0,0,0,5.1.83A15.91,15.91,0,0,0,153,227.3L187.32,193A16,16,0,0,0,192,181.65V155.59a4,4,0,0,0-6.83-2.82l-26.57,26.56a8,8,0,0,1-11.71-.42,8.2,8.2,0,0,1,.6-11.1l49.27-49.27h0C223.45,91.86,224.6,59.71,223.85,47.12Z"/></svg></span>星球</button>
-  </nav>
-
-  <div class="toast" id="toast"></div>
-
-  <div class="scrim" id="scrim"></div>
-  <div class="modal" id="modal">
-    <div class="grab"></div>
-    <h3>记一笔</h3>
-    <div class="sub">招财猫帮你记着，钱花在哪儿一目了然</div>
-    <div class="entry-types"><button class="on" data-entry-type="expense">支出</button><button data-entry-type="income">收入</button></div><div class="amount"><span class="cur">¥</span><input id="amountNum" inputmode="decimal" aria-label="记账金额" placeholder="0.00" autocomplete="off"></div>
-    <div class="chip-row" id="catChips">
-      <button class="chip on">餐饮外卖</button>
-      <button class="chip">网购服饰</button>
-      <button class="chip">奶茶零食</button>
-      <button class="chip">聚餐社交</button>
-      <button class="chip">学习资料</button>
-      <button class="chip">娱乐会员</button>
-    </div>
-    <div class="memo">
-      <svg class="ic" viewBox="0 0 256 256" fill="currentColor" style="width:19px;height:19px;color:var(--dim)"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm-88,96A48.05,48.05,0,0,1,80,88a8,8,0,0,1,16,0,32,32,0,0,0,64,0,8,8,0,0,1,16,0A48.05,48.05,0,0,1,128,136Z"/></svg>
-      <input type="text" placeholder="备注，比如：今天的午饭">
-    </div>
-    <div class="entry-error" id="entryError" role="alert"></div><div class="modal-actions">
-      <button class="cam" aria-label="拍照识别小票"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M208,56H180.28L166.65,35.56A8,8,0,0,0,160,32H96a8,8,0,0,0-6.65,3.56L75.71,56H48A24,24,0,0,0,24,80V192a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V80A24,24,0,0,0,208,56Zm-44,76a36,36,0,1,1-36-36A36,36,0,0,1,164,132Z"/></svg></button>
-      <button class="save" id="saveEntry">保存账单</button>
-    </div>
-  </div>
-
-  <!-- ════════════ 06 · 账单详情 ════════════ -->
-  <div class="subpage" id="sub-bill">
-    <div class="sub-head">
-      <button class="back-btn" data-close-sub aria-label="返回"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M156.2,56.6a8,8,0,0,0-11.3,0L87.3,114.2a8,8,0,0,0,0,11.3l57.6,57.6a8,8,0,1,0,11.3-11.3L105.2,120l51-51.1A8,8,0,0,0,156.2,56.6Z"/></svg></button>
-      <h2>账单详情</h2>
-    </div>
-    <div class="card pad" style="text-align:center;margin-bottom:14px">
-      <div style="font-size:13px;color:var(--dim);font-weight:700">餐饮外卖 · 食堂午餐</div>
-      <div class="big-amt">-12.50</div>
-      <div style="font-size:12.5px;color:var(--dim);font-weight:700">今天 12:20 记入</div>
-    </div>
-    <div class="card pad">
-      <div class="kv"><span class="kl">分类</span><span class="kv-v">餐饮外卖</span></div>
-      <div class="kv"><span class="kl">备注</span><span class="kv-v">午饭</span></div>
-      <div class="kv"><span class="kl">账户</span><span class="kv-v">生活费</span></div>
-      <div class="kv"><span class="kl">地点</span><span class="kv-v">一食堂三楼</span></div>
-    </div>
-    <div class="card pad" style="margin-top:14px">
-      <div class="sec-h" style="margin:0 0 4px"><h3>本月餐饮花销</h3><span style="font-size:12px;color:var(--dim);font-weight:700">¥574 / ¥700</span></div>
-      <div class="bar-row"><div class="bl"><span>堂食正餐</span><span class="pct">58%</span></div><div class="track"><i style="width:58%;background:var(--c-mint)"></i></div></div>
-      <div class="bar-row"><div class="bl"><span>外卖简餐</span><span class="pct">27%</span></div><div class="track"><i style="width:27%;background:var(--c-teal)"></i></div></div>
-      <div class="bar-row" style="margin-bottom:0"><div class="bl"><span>早餐饮品</span><span class="pct">15%</span></div><div class="track"><i style="width:15%;background:var(--c-gold)"></i></div></div>
-    </div>
-
-    <div class="sec-h" style="margin-top:16px"><h3>同分类最近一笔</h3></div>
-    <div class="card rows pad">
-      <div class="row">
-        <div class="ricon" style="background:#FBE7EE;color:var(--c-pink)"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M173.79,51.48a221.25,221.25,0,0,0-41.67-34.34,8,8,0,0,0-8.24,0A221.25,221.25,0,0,0,82.21,51.48C54.59,80.48,40,112.47,40,144a88,88,0,0,0,176,0C216,112.47,201.41,80.48,173.79,51.48Z"/></svg></div>
-        <div class="meta"><div class="t">果茶奶茶</div><div class="s">奶茶零食 · 今天 14:05</div></div>
-        <div class="end"><div class="amt">-9.90</div><div class="time">下午茶</div></div>
-      </div>
-    </div>
-    <div style="display:flex;gap:12px;margin-top:6px">
-      <button class="checkin" style="flex:1;background:var(--surface);color:var(--ink);border:1px solid var(--line)" data-toast="进入编辑，可修改分类、金额和备注">编辑</button>
-      <button class="checkin" style="flex:1;background:#FBE7EE;color:var(--world)" data-toast="已移入回收站，可在账单记录里恢复">删除</button>
-    </div>
-  </div>
-
-  <!-- ════════════ 07 · 月度统计 ════════════ -->
-  <div class="subpage" id="sub-stat">
-    <div class="sub-head">
-      <button class="back-btn" data-close-sub aria-label="返回"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M156.2,56.6a8,8,0,0,0-11.3,0L87.3,114.2a8,8,0,0,0,0,11.3l57.6,57.6a8,8,0,1,0,11.3-11.3L105.2,120l51-51.1A8,8,0,0,0,156.2,56.6Z"/></svg></button>
-      <h2>月度统计</h2>
-      <span class="spacer"></span>
-      <button class="more-link" style="font-weight:800" data-toast="切换月份查看历史账单">11 月 <svg class="ic" viewBox="0 0 256 256" fill="currentColor" style="width:15px;height:15px"><path d="M128,176a8,8,0,0,1-5.66-2.34L72.34,123.32a8,8,0,1,1,11.32-11.32L128,156.68l44.34-44.68a8,8,0,1,1,11.32,11.32l-50,50.34A8,8,0,0,1,128,176Z"/></svg></button>
-    </div>
-    <div class="ov-row" style="margin:0 0 14px">
-      <div class="ov-chip"><div class="lab">本月支出</div><div class="val">¥1,371.50</div></div>
-      <div class="ov-chip"><div class="lab">本月收入</div><div class="val ink">¥800.00</div></div>
-    </div>
-    <div class="card pad" style="margin-bottom:14px">
-      <div class="sec-h" style="margin:0 0 10px"><h3>收入来源</h3><span style="font-size:12px;color:var(--dim);font-weight:700">合计 ¥800.00</span></div>
-      <div class="row" style="padding:8px 0"><div class="meta"><div class="t">家教兼职</div><div class="s">每周六下午 · 2 次</div></div><div class="end"><div class="amt plus">+¥500.00</div></div></div>
-      <div class="row" style="padding:8px 0"><div class="meta"><div class="t">奖学金补发</div><div class="s">11 月学业奖学金</div></div><div class="end"><div class="amt plus">+¥300.00</div></div></div>
-    </div>
-
-    <div class="card pad" style="margin-bottom:14px">
-      <div class="sec-h" style="margin:0 0 14px"><h3>每周花销</h3></div>
-      <div style="display:flex;align-items:flex-end;gap:14px;height:120px">
-        <div style="flex:1;text-align:center"><div style="height:62px;border-radius:10px 10px 4px 4px;background:var(--c-cream)"></div><div style="font-size:11px;color:var(--dim);font-weight:700;margin-top:6px">第1周</div></div>
-        <div style="flex:1;text-align:center"><div style="height:92px;border-radius:10px 10px 4px 4px;background:var(--c-pink)"></div><div style="font-size:11px;color:var(--dim);font-weight:700;margin-top:6px">第2周</div></div>
-        <div style="flex:1;text-align:center"><div style="height:74px;border-radius:10px 10px 4px 4px;background:var(--c-blue)"></div><div style="font-size:11px;color:var(--dim);font-weight:700;margin-top:6px">第3周</div></div>
-        <div style="flex:1;text-align:center"><div style="height:48px;border-radius:10px 10px 4px 4px;background:var(--c-mint)"></div><div style="font-size:11px;color:var(--dim);font-weight:700;margin-top:6px">第4周</div></div>
-      </div>
-    </div>
-    <div class="ov-row" style="margin:0 0 14px">
-      <div class="ov-chip"><div class="lab">日均花销</div><div class="val">¥45.72</div></div>
-      <div class="ov-chip"><div class="lab">最高单日</div><div class="val ink">¥126.00</div></div>
-      <div class="ov-chip"><div class="lab">记账天数</div><div class="val">29 天</div></div>
-    </div>
-
-    <div class="card pad">
-      <div class="sec-h" style="margin:0 0 6px"><h3>分类占比</h3></div>
-      <div class="bar-row"><div class="bl"><span>餐饮外卖</span><span class="pct">42%</span></div><div class="track"><i style="width:42%;background:var(--c-mint)"></i></div></div>
-      <div class="bar-row"><div class="bl"><span>网购服饰</span><span class="pct">28%</span></div><div class="track"><i style="width:28%;background:var(--c-blue)"></i></div></div>
-      <div class="bar-row"><div class="bl"><span>奶茶零食</span><span class="pct">14%</span></div><div class="track"><i style="width:14%;background:var(--c-pink)"></i></div></div>
-      <div class="bar-row"><div class="bl"><span>聚餐社交</span><span class="pct">10%</span></div><div class="track"><i style="width:10%;background:var(--c-gold)"></i></div></div>
-      <div class="bar-row"><div class="bl"><span>学习资料</span><span class="pct">6%</span></div><div class="track"><i style="width:6%;background:var(--c-teal)"></i></div></div>
-    </div>
-    <div class="tip" style="margin-top:4px">
-      <p>这个月比上月少花 ¥120，主要是奶茶外卖戒了一半，招财猫给你点个赞。</p>
-    </div>
-  </div>
-
-  <!-- ════════════ 08 · 分类预算详情 ════════════ -->
-  <div class="subpage" id="sub-budget-cat">
-    <div class="sub-head">
-      <button class="back-btn" data-close-sub aria-label="返回"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M156.2,56.6a8,8,0,0,0-11.3,0L87.3,114.2a8,8,0,0,0,0,11.3l57.6,57.6a8,8,0,1,0,11.3-11.3L105.2,120l51-51.1A8,8,0,0,0,156.2,56.6Z"/></svg></button>
-      <h2>餐饮外卖</h2>
-    </div>
-    <div class="budget-head">
-      <div class="cap">已用 / 预算（元）</div>
-      <div class="big">¥574.00 <span style="font-size:14px;color:var(--dim);font-weight:700">/ 700.00</span></div>
-      <div class="bar-row" style="margin:0"><div class="track" style="height:12px"><i style="width:82%;background:var(--world)"></i></div></div>
-      <div style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--dim);margin-top:8px;font-weight:700"><span>剩余 ¥126.00</span><span>82%</span></div>
-    </div>
-    <div class="nudge">
-      <div class="nface"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm16,152a8,8,0,0,1-16,0V128a8,8,0,0,1,16,0Zm0-96a12,12,0,1,1-12-12A12,12,0,0,1,144,80Z"/></svg></div>
-      <p>按这几天的花销速度，剩下的钱大概还能撑 <b>5 天</b>，午饭尽量回食堂吃。</p>
-    </div>
-    <div class="card pad" style="margin-bottom:14px">
-      <div class="form-field" style="margin:0"><div class="fl">建议每日上限</div><div class="fv">¥18.00 / 天</div></div>
-    </div>
-    <div class="card pad" style="margin-bottom:14px">
-      <div class="sec-h" style="margin:0 0 4px"><h3>近 7 天趋势</h3><span style="font-size:12px;color:var(--dim);font-weight:700">单位：元</span></div>
-      <div class="mini-bars">
-        <i style="height:46%"></i><i style="height:30%"></i><i class="hot" style="height:78%"></i><i style="height:38%"></i>
-        <i style="height:52%"></i><i class="hot" style="height:64%"></i><i style="height:26%"></i>
-      </div>
-      <div class="mini-bars-labels"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
-    </div>
-
-    <div class="sec-h"><h3>近 7 天消费</h3></div>
-    <div class="card rows pad">
-      <div class="row"><div class="meta"><div class="t">食堂午餐</div><div class="s">11/29 12:20</div></div><div class="end"><div class="amt">-12.50</div></div></div>
-      <div class="row"><div class="meta"><div class="t">早餐包子豆浆</div><div class="s">11/28 07:45</div></div><div class="end"><div class="amt">-6.00</div></div></div>
-      <div class="row"><div class="meta"><div class="t">外卖简餐</div><div class="s">11/27 18:10</div></div><div class="end"><div class="amt">-18.80</div></div></div>
-      <div class="row"><div class="meta"><div class="t">食堂晚餐</div><div class="s">11/26 17:32</div></div><div class="end"><div class="amt">-11.00</div></div></div>
-    </div>
-    <button class="checkin" style="width:100%" data-toast="拖动滑块即可调整本分类预算额度">调整本月预算</button>
-  </div>
-
-  <!-- ════════════ 09 · 新建攒钱目标 ════════════ -->
-  <div class="subpage" id="sub-goal-new">
-    <div class="sub-head">
-      <button class="back-btn" data-close-sub aria-label="返回"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M156.2,56.6a8,8,0,0,0-11.3,0L87.3,114.2a8,8,0,0,0,0,11.3l57.6,57.6a8,8,0,1,0,11.3-11.3L105.2,120l51-51.1A8,8,0,0,0,156.2,56.6Z"/></svg></button>
-      <h2>新建攒钱目标</h2>
-    </div>
-    <div class="cover-pick">
-      <div class="cp on"><img src="assets/goal-travel.jpg" alt="旅行"></div>
-      <div class="cp"><img src="assets/goal-gadget.jpg" alt="数码"></div>
-      <div class="cp"><img src="assets/cat-hero.jpg" alt="其他"></div>
-    </div>
-    <div class="topic-chips">
-      <button class="tc on">旅行出游</button><button class="tc">数码好物</button><button class="tc">考研考证</button><button class="tc">换季穿搭</button><button class="tc">应急备用金</button>
-    </div>
-    <div class="form-field"><div class="fl">目标名称</div><div class="ph">比如：换一台平板 / 毕业旅行</div></div>
-    <div class="form-field"><div class="fl">目标金额（元）</div><div class="fv">¥ 2,000.00</div></div>
-    <div class="form-field"><div class="fl">每月存入（元）</div><div class="fv">¥ 200.00</div></div>
-    <div class="form-field"><div class="fl">截止日期</div><div class="fv">2027 年 6 月</div></div>
-    <div class="card pad" style="margin-bottom:16px">
-      <div style="font-size:13.5px;line-height:1.6;color:var(--dim)">按每月存 ¥200 计算，预计 <b style="color:var(--ink)">10 个月</b> 达成目标，平均每周只需攒下 ¥50。</div>
-    </div>
-    <button class="checkin" style="width:100%" data-create-goal>创建目标</button>
-  </div>
-
-  <!-- ════════════ 10 · 目标详情 ════════════ -->
-  <div class="subpage" id="sub-goal-detail">
-    <div class="sub-head">
-      <button class="back-btn" data-close-sub aria-label="返回"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M156.2,56.6a8,8,0,0,0-11.3,0L87.3,114.2a8,8,0,0,0,0,11.3l57.6,57.6a8,8,0,1,0,11.3-11.3L105.2,120l51-51.1A8,8,0,0,0,156.2,56.6Z"/></svg></button>
-      <h2>目标详情</h2>
-    </div>
-    <article class="card goal" style="margin-bottom:14px">
-      <div class="gcover"><img src="assets/goal-travel.jpg" alt="云南旅行攒钱目标"></div>
-      <div class="gbody">
-        <div class="gtop"><div class="gname">毕业去云南旅行</div><div class="gamt"><b>¥3,100</b> / ¥5,000</div></div>
-        <div class="gtrack"><div class="track"><i style="width:62%;background:var(--c-gold)"></i></div></div>
-      </div>
-    </article>
-    <div class="card pad" style="margin-bottom:14px">
-      <div class="sec-h" style="margin:0 0 4px"><h3>打卡日历</h3><span style="font-size:12px;color:var(--dim);font-weight:700">近 28 天</span></div>
-      <div class="cal">
-        <i class="done"></i><i class="done"></i><i></i><i class="done"></i><i class="done"></i><i class="done"></i><i></i>
-        <i class="done"></i><i></i><i class="done"></i><i class="done"></i><i></i><i class="done"></i><i class="done"></i>
-        <i></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i></i><i class="done"></i>
-        <i class="done"></i><i></i><i class="done"></i><i class="on"></i><i></i><i></i><i></i><i></i>
-      </div>
-    </div>
-    <div class="card pad" style="margin-bottom:14px">
-      <div class="sec-h" style="margin:0 0 4px"><h3>里程碑</h3></div>
-      <div class="milestone">
-        <div class="mdot" style="background:#E2F3EA;color:var(--c-mint)"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" style="width:18px;height:18px"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm-12.6,149.4-34.6-34.6,11.3-11.3,23.3,23.3,52.6-52.6,11.3,11.3Z"/></svg></div>
-        <div class="mtxt"><div class="t">攒到 ¥1,000</div><div class="s">10 月 18 日达成 · 已解锁「小有所成」徽章</div></div>
-      </div>
-      <div class="milestone">
-        <div class="mdot" style="background:#E2F3EA;color:var(--c-mint)"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" style="width:18px;height:18px"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm-12.6,149.4-34.6-34.6,11.3-11.3,23.3,23.3,52.6-52.6,11.3,11.3Z"/></svg></div>
-        <div class="mtxt"><div class="t">攒到 ¥3,000</div><div class="s">11 月 21 日达成 · 解锁「稳步向前」徽章</div></div>
-      </div>
-      <div class="milestone">
-        <div class="mdot" style="background:var(--canvas);color:var(--faint)"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" style="width:18px;height:18px"><path d="M128,40c18,30,60,40,60,84a60,60,0,0,1-120,0c0-44,42-54,60-84Z"/></svg></div>
-        <div class="mtxt"><div class="t">攒到 ¥5,000 · 出发云南</div><div class="s">还差 ¥1,900，预计 2027 年 1 月达成</div></div>
-      </div>
-    </div>
-
-    <div class="sec-h"><h3>存入记录</h3></div>
-    <div class="card rows pad">
-      <div class="row"><div class="meta"><div class="t">今日打卡</div><div class="s">11/29 连续打卡奖励</div></div><div class="end"><div class="amt plus">+¥20.00</div></div></div>
-      <div class="row"><div class="meta"><div class="t">兼职收入转入</div><div class="s">11/21 家教课时费</div></div><div class="end"><div class="amt plus">+¥100.00</div></div></div>
-      <div class="row"><div class="meta"><div class="t">月度结余转入</div><div class="s">11/15 10 月结余</div></div><div class="end"><div class="amt plus">+¥80.00</div></div></div>
-    </div>
-    <button class="checkin" style="width:100%;margin-top:6px" data-toast="从生活费账户转入一笔到目标">存入一笔</button>
-  </div>
-
-  <!-- ════════════ 11 · 攻略详情 ════════════ -->
-  <div class="subpage" id="sub-guide">
-    <div class="sub-head">
-      <button class="back-btn" data-close-sub aria-label="返回"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M156.2,56.6a8,8,0,0,0-11.3,0L87.3,114.2a8,8,0,0,0,0,11.3l57.6,57.6a8,8,0,1,0,11.3-11.3L105.2,120l51-51.1A8,8,0,0,0,156.2,56.6Z"/></svg></button>
-      <h2>攻略详情</h2>
-    </div>
-    <article class="card" style="overflow:hidden">
-      <div class="gcover" style="height:160px"><img src="assets/guide-canteen.jpg" alt="食堂打饭攻略"></div>
-      <div class="pad">
-        <span class="gtag" style="display:inline-block;background:var(--c-cream);border-radius:var(--r-pill);padding:5px 11px;font-size:11.5px;font-weight:800">食堂 · 刚需</span>
-        <h3 style="font-size:19px;font-weight:800;margin:12px 0 6px">食堂怎么打饭最划算</h3>
-        <div style="font-size:12.5px;color:var(--dim);font-weight:700">阅读约 3 分钟 · 1.2k 同学看过</div>
-      </div>
-    </article>
-    <div class="card pad">
-      <div class="bar-row"><div class="bl"><span>① 选对窗口</span></div><div style="font-size:13px;color:var(--dim);line-height:1.6;margin-top:6px">先绕一圈看价格牌，套餐窗口通常比单点小炒便宜 2–4 元。</div></div>
-      <div class="bar-row"><div class="bl"><span>② 荤素搭配</span></div><div style="font-size:13px;color:var(--dim);line-height:1.6;margin-top:6px">一荤两素管饱又均衡，少点油炸和糖醋勾芡的重油菜。</div></div>
-      <div class="bar-row" style="margin-bottom:0"><div class="bl"><span>③ 避开饭点高峰</span></div><div style="font-size:13px;color:var(--dim);line-height:1.6;margin-top:6px">12:10 后去排队短，部分窗口还有少量剩菜折扣。</div></div>
-    </div>
-    <div class="card pad" style="margin-top:14px">
-      <div class="sec-h" style="margin:0 0 4px"><h3>同学怎么说</h3><span style="font-size:12px;color:var(--dim);font-weight:700">2 条评论</span></div>
-      <div class="comment">
-        <div class="avatar-sm">林</div>
-        <div class="ctxt"><div class="cn">林同学</div><div class="cc">按这个方法打了一周，午饭平均从 15 降到 11 块，窗口三的番茄炒蛋真的划算。</div><div class="ct">2 天前 · 有用 36</div></div>
-      </div>
-      <div class="comment">
-        <div class="avatar-sm">阿</div>
-        <div class="ctxt"><div class="cn">阿泽</div><div class="cc">补充：晚上九点后部分窗口有折扣，赶得上的话夜宵也能省一笔。</div><div class="ct">5 天前 · 有用 18</div></div>
-      </div>
-    </div>
-
-    <div class="sec-h" style="margin-top:16px"><h3>相关攻略</h3></div>
-    <div class="card rows pad">
-      <div class="row"><div class="meta"><div class="t">网购比价避坑指南</div><div class="s">网购 · 比价</div></div><div class="end"><div class="time">1.2k 人看过</div></div></div>
-      <div class="row"><div class="meta"><div class="t">教材二手与电子版攻略</div><div class="s">学习 · 省钱</div></div><div class="end"><div class="time">986 人看过</div></div></div>
-    </div>
-
-    <div style="display:flex;gap:12px;margin-top:6px">
-      <button class="bm" style="width:52px;height:52px;border-radius:var(--r-control)"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M184,32H72A16,16,0,0,0,56,48V224a8,8,0,0,0,12.24,6.78L128,193.43l59.77,37.35A8,8,0,0,0,200,224V48A16,16,0,0,0,184,32Z"/></svg></button>
-      <button class="checkin" style="flex:1" data-toast="已加入本周省钱计划，记得回来看打卡记录">这周就试一试</button>
-    </div>
-  </div>
-
-  <!-- ════════════ 12 · 消息中心 ════════════ -->
-  <div class="subpage" id="sub-messages">
-    <div class="sub-head">
-      <button class="back-btn" data-close-sub aria-label="返回"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M156.2,56.6a8,8,0,0,0-11.3,0L87.3,114.2a8,8,0,0,0,0,11.3l57.6,57.6a8,8,0,1,0,11.3-11.3L105.2,120l51-51.1A8,8,0,0,0,156.2,56.6Z"/></svg></button>
-      <h2>消息中心</h2>
-    </div>
-    <div class="sec-h"><h3>记账提醒</h3></div>
-    <div class="card" style="padding:0 18px;margin-bottom:16px">
-      <div class="menu-row">
-        <div class="micon" style="background:#FBE7EE;color:var(--world)"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm16,152a8,8,0,0,1-16,0V128a8,8,0,0,1,16,0Zm0-96a12,12,0,1,1-12-12A12,12,0,0,1,144,80Z"/></svg></div>
-        <div class="mt"><div class="t">餐饮外卖已用 82%</div><div class="s">剩余预算 ¥126，注意控制花销</div></div>
-        <span class="ms" style="font-size:11px;color:var(--faint);display:flex;align-items:center;gap:6px"><span class="dot"></span>2 小时前</span>
-      </div>
-      <div class="menu-row">
-        <div class="micon" style="background:var(--c-cream);color:var(--world)"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M173.79,51.48a221.25,221.25,0,0,0-41.67-34.34,8,8,0,0,0-8.24,0A221.25,221.25,0,0,0,82.21,51.48C54.59,80.48,40,112.47,40,144a88,88,0,0,0,176,0C216,112.47,201.41,80.48,173.79,51.48Z"/></svg></div>
-        <div class="mt"><div class="t">今天还没打卡哦</div><div class="s">连续打卡 12 天，别让火苗断掉</div></div>
-        <span class="ms" style="font-size:11px;color:var(--faint);display:flex;align-items:center;gap:6px"><span class="dot"></span>3 小时前</span>
-      </div>
-    </div>
-    <div class="sec-h"><h3>官方通知</h3></div>
-    <div class="card" style="padding:0 18px">
-      <div class="menu-row">
-        <div class="micon" style="background:#E7E7FA;color:var(--c-blue)"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M224,96a8,8,0,0,0-16,0v16H48V96a8,8,0,0,0-16,0v48a8,8,0,0,0,16,0v-8h160v8a8,8,0,0,0,16,0ZM64,32a8,8,0,0,0-8,8v16H48a16,16,0,0,0-16,16v96a16,16,0,0,0,16,16h160a16,16,0,0,0,16-16V72a16,16,0,0,0-16-16h-8V40a8,8,0,0,0-16,0v16H72V40A8,8,0,0,0,64,32Z"/></svg></div>
-        <div class="mt"><div class="t">理财小课堂更新</div><div class="s">新一期「双十一后怎么回血」已上线</div></div>
-        <span class="ms" style="font-size:11px;color:var(--faint)">昨天</span>
-      </div>
-      <div class="menu-row">
-        <div class="micon" style="background:#E2F3EA;color:var(--c-mint)"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM128,168a40,40,0,1,1,40-40A40,40,0,0,1,128,168Z"/></svg></div>
-        <div class="mt"><div class="t">版本 1.0.0 上线</div><div class="s">新增攻略收藏与预算分类详情</div></div>
-        <span class="ms" style="font-size:11px;color:var(--faint)">3 天前</span>
-      </div>
-    </div>
-
-    <div class="sec-h"><h3>活动福利</h3></div>
-    <div class="card" style="padding:0 18px">
-      <div class="menu-row">
-        <div class="micon" style="background:var(--c-cream);color:var(--world)"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm24,152a8,8,0,0,1-16,0V128a8,8,0,0,1,16,0Zm0-96a12,12,0,1,1-12-12A12,12,0,0,1,152,80Z"/></svg></div>
-        <div class="mt"><div class="t">攒钱打卡抽奖进行中</div><div class="s">连续打卡 14 天可抽开学季补贴券</div></div>
-        <span class="ms" style="font-size:11px;color:var(--world);font-weight:800">进行中</span>
-      </div>
-      <div class="menu-row">
-        <div class="micon" style="background:#FBE7EE;color:var(--c-pink)"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM128,176,64,112l16-16,48,48,48-48,16,16Z"/></svg></div>
-        <div class="mt"><div class="t">室友凑单返现活动</div><div class="s">三人以上拼单成功，单笔返 ¥3</div></div>
-        <span class="ms" style="font-size:11px;color:var(--faint)">上周</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- ════════════ 13 · 我的 ════════════ -->
-  <div class="subpage" id="sub-profile">
-    <div class="hero-band" style="margin:-56px -20px 0;border-radius:0 0 30px 30px;padding:calc(env(safe-area-inset-top) + 64px) 20px 72px">
-      <div style="display:flex;align-items:center;gap:14px">
-        <div class="hero-cat" style="position:static;width:64px;height:64px;border-radius:20px;border-width:2px"><img src="assets/cat-hero.jpg" alt="头像"></div>
-        <div><div style="font-size:20px;font-weight:800">招财的小钱包</div><div style="font-size:12.5px;opacity:.85;margin-top:3px">攒钱目标：毕业去云南旅行</div></div>
-      </div>
-    </div>
-    <div class="overview" style="margin:-44px 0 16px">
-      <div class="card pad">
-        <div class="ov-row" style="margin-top:0">
-          <div class="ov-chip"><div class="lab">累计记账</div><div class="val">128 笔</div></div>
-          <div class="ov-chip"><div class="lab">已攒</div><div class="val ink">¥3,520</div></div>
-          <div class="ov-chip"><div class="lab">连续打卡</div><div class="val">12 天</div></div>
-        </div>
-      </div>
-    </div>
-    <div class="level-card">
-      <div class="lvl">Lv.3</div>
-      <div class="linfo">
-        <div class="lt">攒钱学徒 · 再存 ¥480 升级「理财能手」</div>
-        <div class="ls">本月坚持记账 29 天，超过 76% 的同年级同学</div>
-        <div class="track ltrack"><i style="width:64%;background:var(--world)"></i></div>
-      </div>
-    </div>
-    <div class="card" style="padding:0 18px">
-      <div class="menu-row" data-toast="查看你收藏的省钱攻略和目标"><div class="micon" style="background:var(--c-cream);color:var(--world)"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M184,32H72A16,16,0,0,0,56,48V224a8,8,0,0,0,12.24,6.78L128,193.43l59.77,37.35A8,8,0,0,0,200,224V48A16,16,0,0,0,184,32Z"/></svg></div><div class="mt"><div class="t">我的收藏</div></div><span class="chev"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M95.6,56.6a8,8,0,0,1,11.3,0l57.6,57.6a8,8,0,0,1,0,11.3l-57.6,57.6a8,8,0,1,1-11.3-11.3L143.88,120l-48.28-48.1A8,8,0,0,1,95.6,56.6Z"/></svg></span></div>
-      <div class="menu-row" data-toast="查看已点亮的徽章和解锁进度"><div class="micon" style="background:#E2F3EA;color:var(--c-mint)"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M216,96A88,88,0,1,0,72,163.83V240a8,8,0,0,0,11.58,7.16L128,225l44.43,22.21A8.07,8.07,0,0,0,176,248a8,8,0,0,0,8-8V163.83A87.85,87.85,0,0,0,216,96Z"/></svg></div><div class="mt"><div class="t">成就徽章</div><div class="s">已点亮 2 / 3</div></div><span class="chev"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M95.6,56.6a8,8,0,0,1,11.3,0l57.6,57.6a8,8,0,0,1,0,11.3l-57.6,57.6a8,8,0,1,1-11.3-11.3L143.88,120l-48.28-48.1A8,8,0,0,1,95.6,56.6Z"/></svg></span></div>
-      <div class="menu-row" data-open-sub="settings"><div class="micon" style="background:#E7E7FA;color:var(--c-blue)"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M128,88a40,40,0,1,0,40,40A40,40,0,0,0,128,88Zm0,64a24,24,0,1,1,24-24A24,24,0,0,1,128,152Zm101.36-26.4-20.1-5.44a84.3,84.3,0,0,0-6.3-15.26l11.76-17.64a8,8,0,0,0-1.24-10.14l-22.66-22.66a8,8,0,0,0-10.14-1.24l-17.64,11.76a84.3,84.3,0,0,0-15.26-6.3l-5.44-20.1A8,8,0,0,0,144.4,24h-32.8a8,8,0,0,0-7.72,5.74l-5.44,20.1a84.3,84.3,0,0,0-15.26,6.3L65.54,44.38a8,8,0,0,0-10.14,1.24L32.74,68.28a8,8,0,0,0-1.24,10.14l11.76,17.64a84.3,84.3,0,0,0-6.3,15.26l-20.1,5.44A8,8,0,0,0,16,123.6v32.8a8,8,0,0,0,5.74,7.72l20.1,5.44a84.3,84.3,0,0,0,6.3,15.26l-11.76,17.64a8,8,0,0,0,1.24,10.14l22.66,22.66a8,8,0,0,0,10.14,1.24l17.64-11.76a84.3,84.3,0,0,0,15.26,6.3l5.44,20.1a8,8,0,0,0,7.72,5.74h32.8a8,8,0,0,0,7.72-5.74l5.44-20.1a84.3,84.3,0,0,0,15.26-6.3l17.64,11.76a8,8,0,0,0,10.14-1.24l22.66-22.66a8,8,0,0,0,1.24-10.14l-11.76-17.64a84.3,84.3,0,0,0,6.3-15.26l20.1-5.44a8,8,0,0,0,5.74-7.72v-32.8A8,8,0,0,0,229.36,125.6Z"/></svg></div><div class="mt"><div class="t">设置</div></div><span class="chev"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M95.6,56.6a8,8,0,0,1,11.3,0l57.6,57.6a8,8,0,0,1,0,11.3l-57.6,57.6a8,8,0,1,1-11.3-11.3L143.88,120l-48.28-48.1A8,8,0,0,1,95.6,56.6Z"/></svg></span></div>
-    </div>
-    <div style="text-align:center;font-size:12px;color:var(--faint);font-weight:700;margin-top:22px">招财喵 记账省钱 · 版本 1.0.0</div>
-  </div>
-
-  <!-- ════════════ 14 · 设置 ════════════ -->
-  <div class="subpage" id="sub-settings">
-    <div class="sub-head">
-      <button class="back-btn" data-close-sub aria-label="返回"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M156.2,56.6a8,8,0,0,0-11.3,0L87.3,114.2a8,8,0,0,0,0,11.3l57.6,57.6a8,8,0,1,0,11.3-11.3L105.2,120l51-51.1A8,8,0,0,0,156.2,56.6Z"/></svg></button>
-      <h2>设置</h2>
-    </div>
-    <div class="sec-h"><h3>提醒</h3></div>
-    <div class="card" style="padding:0 18px;margin-bottom:16px">
-      <div class="menu-row"><div class="mt"><div class="t">记账提醒</div><div class="s">每晚 9 点提醒记一笔</div></div><div class="switch on"></div></div>
-      <div class="menu-row"><div class="mt"><div class="t">预算超支提醒</div><div class="s">分类用掉 80% 时通知</div></div><div class="switch on"></div></div>
-      <div class="menu-row"><div class="mt"><div class="t">声音与震动</div></div><div class="switch"></div></div>
-    </div>
-    <div class="sec-h"><h3>通用</h3></div>
-    <div class="card" style="padding:0 18px;margin-bottom:16px">
-      <div class="menu-row" data-toast="账单数据仅保存在本机，不会上传"><div class="mt"><div class="t">隐私与数据</div></div><span class="chev"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M95.6,56.6a8,8,0,0,1,11.3,0l57.6,57.6a8,8,0,0,1,0,11.3l-57.6,57.6a8,8,0,1,1-11.3-11.3L143.88,120l-48.28-48.1A8,8,0,0,1,95.6,56.6Z"/></svg></span></div>
-      <div class="menu-row" data-toast="可切换米黄手账 / 深色夜览主题"><div class="mt"><div class="t">外观主题</div><div class="s">手账米黄（跟随系统深浅）</div></div><span class="chev"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M95.6,56.6a8,8,0,0,1,11.3,0l57.6,57.6a8,8,0,0,1,0,11.3l-57.6,57.6a8,8,0,1,1-11.3-11.3L143.88,120l-48.28-48.1A8,8,0,0,1,95.6,56.6Z"/></svg></span></div>
-      <div class="menu-row" data-toast="账单表已开始导出，完成后会通知你"><div class="mt"><div class="t">导出账单数据</div><div class="s">支持 Excel / CSV 表格</div></div><span class="chev"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M95.6,56.6a8,8,0,0,1,11.3,0l57.6,57.6a8,8,0,0,1,0,11.3l-57.6,57.6a8,8,0,1,1-11.3-11.3L143.88,120l-48.28-48.1A8,8,0,0,1,95.6,56.6Z"/></svg></span></div>
-      <div class="menu-row" data-toast="缓存已清理，释放 12.6 MB 空间"><div class="mt"><div class="t">清除缓存</div></div><span style="font-size:12.5px;color:var(--dim);font-weight:700">12.6 MB</span></div>
-      <div class="menu-row" data-toast="招财喵 v1.0.0，攒钱路上陪你一起"><div class="mt"><div class="t">关于招财喵</div></div><span style="font-size:12.5px;color:var(--dim);font-weight:700">1.0.0</span></div>
-    </div>
-    <button class="checkin" style="width:100%;background:#FBE7EE;color:var(--world)" data-toast="已退出登录，欢迎下次再来记账">退出登录</button>
-  </div>
-
-  <!-- ════════════ 15 · 记账成功 ════════════ -->
-  <div class="subpage" id="sub-result">
-    <div class="result-hero">
-      <div class="ring"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" style="width:40px;height:40px"><path d="M216,72.89,109.37,179.51,39.64,109.78l11.31-11.31,58.42,58.42,95.72-95.72Z"/></svg></div>
-      <h2 style="font-size:22px;font-weight:800">记好啦！</h2>
-      <div class="big-amt">-12.50</div>
-      <span class="chip" style="display:inline-block;padding:9px 16px;border-radius:var(--r-pill);font-size:13.5px;font-weight:700;background:var(--world);color:#FFF6E6">餐饮外卖 · 食堂午餐</span>
-    </div>
-    <div class="card pad" style="margin-bottom:16px">
-      <div class="kv"><span class="kl">已归入分类</span><span class="kv-v">餐饮外卖</span></div>
-      <div class="kv"><span class="kl">本次记账时间</span><span class="kv-v">今天 12:20</span></div>
-      <div class="kv"><span class="kl">本月剩余预算</span><span class="kv-v">¥616.00</span></div>
-    </div>
-    <div class="tip" style="margin-bottom:16px">
-      <div class="th"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M223.45,40.07a8,8,0,0,0-7.52-7.52C139.8,28.08,78.82,51,52.82,94a87.09,87.09,0,0,0-12.76,49A101.72,101.72,0,0,0,46.7,175.2a4,4,0,0,0,6.61,1.43l85-86.3a8,8,0,0,1,11.32,11.32L56.74,195.94,42.55,210.13a8.2,8.2,0,0,0-.6,11.1,8,8,0,0,0,11.71.43l16.79-16.79c14.14,6.84,28.41,10.57,42.56,11.07q1.67.06,3.33.06A86.93,86.93,0,0,0,162,203.18C205,177.18,227.93,116.21,223.45,40.07Z"/></svg>招财喵提示</div>
-      <p>账单已保存，预算会随支出同步更新。</p>
-    </div>
-    <div style="display:flex;gap:12px">
-      <button class="checkin" style="flex:1;background:var(--surface);color:var(--ink);border:1px solid var(--line)" data-close-sub>完成</button>
-      <button class="checkin" style="flex:1" data-open-modal>再记一笔</button>
-    </div>
-    <button id="undoEntry" class="more-link" style="margin:16px auto;min-height:44px">撤销本次记账</button>
-  </div>
-</div></div>
-
+:root{--paper:#fffdf8;--cream:#fbf1dc;--ink:#2e1b12;--muted:#70594c;--red:#a93423;--gold:#f6b93b;--pink:#f7d9d0;--mint:#ddebd6;--lilac:#e3ddf5;--line:#e9dbc8}*{box-sizing:border-box}body{margin:0;background:#eadbc5;color:var(--ink);font:15px/1.48 "Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif}button,input,select{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border:0;background:none;border-radius:14px}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #65529e;outline-offset:2px}button:disabled{opacity:.55;cursor:default}h1,h2,h3,p{margin:0}h1{font-size:30px;line-height:1.2}h2{font-size:19px}h3{font-size:16px}small,.muted{color:var(--muted)}#app{height:100dvh;max-width:480px;margin:auto;background:var(--cream);position:relative;overflow:hidden;display:flex;flex-direction:column}.head{display:flex;align-items:center;gap:10px;min-height:72px;padding:10px 20px;background:var(--cream);z-index:2}.head h1{flex:1}.head button{min-width:44px;background:var(--paper)}main{flex:1;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:0 20px 24px;scrollbar-width:none}.stack{display:grid;gap:16px;align-content:start}.row,.line{display:flex;gap:12px;align-items:center}.line{justify-content:space-between}.grow{flex:1;min-width:0}.card,.hero,.panel{padding:16px;border-radius:24px;background:var(--paper)}.hero{position:relative;overflow:hidden;padding:20px;background:#f8dfa3;min-height:160px}.hero .art{position:absolute;width:45%;right:0;bottom:0;pointer-events:none}.hero .copy{position:relative;z-index:1;width:68%}.hero .copy>.primary,.hero .copy>.soft{justify-self:start}.hero h2{font-size:24px}.amount{font-size:34px;line-height:1.2;letter-spacing:-1px;font-weight:850;font-variant-numeric:tabular-nums}.mint{background:var(--mint)}.pink{background:var(--pink)}.lilac{background:var(--lilac)}.gold{background:#f8dfa3}.primary{background:var(--red);color:white;padding:0 18px;font-weight:750}.soft{background:var(--paper);padding:0 13px;border:1px solid var(--line)}.quiet{color:var(--red);padding:0 8px;font-weight:700}.danger{background:var(--red);color:white}.full{width:100%}.tag{display:inline-block;background:var(--paper);border-radius:99px;padding:4px 10px;font-size:12px;font-weight:700}.links,.fields{display:grid;gap:9px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.accounting{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.accounting button{padding:8px 2px;background:var(--paper);font-size:13px}.nav{display:grid;grid-template-columns:repeat(5,1fr);flex:none;min-height:67px;padding:5px 8px max(5px,env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--line);z-index:3}.nav button{font-size:11px;display:grid;place-content:center;gap:2px;padding:4px 1px}.nav svg{width:22px;height:22px;margin:auto}.nav [aria-current=page]{background:var(--pink);color:#852b1c;font-weight:800}.rail{display:flex;gap:12px;overflow-x:auto;margin:0 -20px;padding:0 20px 8px;scroll-snap-type:x proximity;touch-action:pan-x pan-y;align-items:start;min-height:max-content}.rail article{flex:0 0 min(77%,300px);scroll-snap-align:center}.rail .art{width:100%;height:116px}.rail article{align-self:start}.hero:has(>.art){min-height:182px}.art{display:block;height:auto}.bill{position:relative;overflow:hidden;border-radius:16px;background:#f5dfc4}.bill-actions{position:absolute;right:0;height:100%;display:flex;align-items:stretch}.bill-actions button{border-radius:0;padding:0 12px}.bill-face{position:relative;transform:translateX(var(--slide,0px));background:var(--paper);transition:transform .18s;width:100%;text-align:left;padding:10px 12px;min-height:63px}.bill.open .bill-face{transform:translateX(-112px)}.bill:not(.open) .bill-actions{visibility:hidden}.bill.dragging .bill-actions{visibility:visible}.badge{display:grid;place-items:center;width:40px;height:40px;border-radius:14px;background:var(--lilac);flex:none;font-weight:800}.bar{height:8px;border-radius:99px;background:#ffffffa0;overflow:hidden;margin:9px 0}.bar i{display:block;height:100%;border-radius:inherit;background:#a93423}.meter{background:#eedfc9}.list{display:grid;gap:7px}.list button.menu{width:100%;text-align:left;background:var(--paper);min-height:53px;padding:10px 13px}.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}.calendar button{padding:0;font-size:12px;min-height:46px}.calendar button.on{background:var(--pink);font-weight:800}.calendar small{display:block;font-size:9px}.chart{height:116px;display:flex;gap:5px;align-items:stretch}.chart div{flex:1;display:flex;flex-direction:column;justify-content:end;align-items:center;min-width:0;font-size:10px}.chart i{background:#7962a7;width:75%;border-radius:5px 5px 0 0}.intro.stack{display:grid;align-content:center;gap:18px;text-align:center;padding-top:25px;padding-bottom:25px}.intro .art{width:min(100%,300px);margin:auto}.intro h1{font-size:40px}.intro .art-box{border-radius:45% 45% 24% 24%;padding:14px}.intro .links{margin-top:10px}.intro h2{font-size:24px}.dots{font-size:13px;color:var(--muted)}.subhead{min-height:68px}.head .back{font-size:26px}.head{padding-top:max(10px,env(safe-area-inset-top))}.subhead h1{font-size:22px}.modal-wrap{position:absolute;inset:0;z-index:5;display:flex;align-items:end;background:#2e1b1266}.modal{width:100%;max-height:90%;display:flex;flex-direction:column;background:var(--paper);border-radius:28px 28px 0 0;overflow:hidden;animation:sheet .23s ease-out}.modal.expanded{max-height:100%;height:100%}.modal form{overflow:auto;padding:0 20px 22px}.handle{flex:none;touch-action:none;display:grid;place-items:center;position:relative;color:var(--muted);font-size:12px;margin:0 auto;padding:12px 20px 1px}.handle:before{content:'';position:absolute;top:7px;width:34px;height:4px;background:#988171;border-radius:5px}@keyframes sheet{from{transform:translateY(100%)}}.form{display:grid;gap:12px;align-content:start}.error:empty{display:none}.form label{display:grid;gap:4px;color:var(--muted);font-size:13px}.form input,.form select,input.search{width:100%;min-height:46px;padding:10px 12px;border:1px solid #cbbba8;background:var(--paper);border-radius:12px}.error{color:var(--red);font-size:14px}.toast{position:absolute;z-index:7;bottom:78px;left:16px;right:16px;padding:12px 14px;background:var(--ink);color:white;border-radius:14px}.toast button{color:#ffde83}.empty{text-align:center;padding:18px;background:var(--paper);border-radius:24px}.empty .art{height:94px;margin:auto}.data-line{padding:8px 0;border-bottom:1px solid var(--line)}.hero .muted{color:#49372c}.section{margin-top:4px}.period{touch-action:pan-y}.period button{min-width:44px}.dragging{transition:none!important}.enter{animation:enter .2s ease-out}@keyframes enter{from{opacity:.7;transform:translateX(var(--from,8px))}}@media(prefers-reduced-motion:reduce){*,*:before{animation:none!important;transition:none!important}}
+</style></head><body><div id="app"></div>
 <script>
-const toastEl=document.getElementById('toast');let toastT;
-function toast(msg){toastEl.textContent=msg;toastEl.classList.add('on');
-  clearTimeout(toastT);toastT=setTimeout(()=>toastEl.classList.remove('on'),1600);}
-
-/* 状态一：底部 tab 切换，柔和滑入 */
-const panels=[...document.querySelectorAll('.panel')];
-const tabs=[...document.querySelectorAll('.tabbar button')];
-function goTab(go){
-  tabs.forEach(x=>x.classList.toggle('on',x.dataset.go===go));
-  panels.forEach(p=>{
-    const on=p.dataset.panel===go;
-    p.classList.toggle('off',!on);
-    if(on){p.classList.remove('enter');void p.offsetWidth;p.classList.add('enter');}
-  });
-  document.getElementById('flow').scrollTop=0;
+const $=(q, root=document)=>root.querySelector(q);
+const app=$('#app');
+const tabs=['home','budget','goal','planet','profile'];
+const titles={splash:'品牌启动',guide1:'引导 · 记账',guide2:'引导 · 预算',guide3:'引导 · 愿望',setup:'初次设置',home:'账单',budget:'预算',goal:'攒钱',planet:'省钱星球',profile:'我的',entry:'记一笔',result:'记账成功',bill:'账单详情',search:'搜索账单',calendar:'消费日历',report:'月度报告',limits:'生活费与分类预算',category:'分类预算详情',newgoal:'新建目标',goalitem:'愿望详情',deposit:'存入愿望',fulfilled:'愿望达成',guides:'校园攻略',guide:'攻略详情',favorites:'我的收藏',challenges:'挑战列表',challenge:'挑战详情',house:'猫咪小屋',achievements:'成就图鉴',wardrobe:'猫咪装扮',identity:'编辑资料',accounts:'账户管理',settings:'提醒与隐私',backup:'备份与恢复'};
+const categories={out:['餐饮外卖','交通出行','奶茶零食','学习资料','网购服饰','其他支出'],in:['生活费','兼职收入','奖学金','其他收入']};
+const tips=[['canteen','食堂的一周省钱计划','餐饮','先列一周在校用餐次数，再把餐费分为早、中、晚三栏。买套餐前对照单点价，记下常买的三种组合。'],['books','二手教材交换清单','学习','核对课程要求的版次、ISBN 和配套资料，再到校园群找同专业高年级同学。确认缺页和笔记情况后当面交易。'],['shop','校园采购冷静清单','购物','把想买的物品放入清单，写下用途和使用频率。等一天后重新检查舍友是否有可借用的同类物品，再比较总价。']];
+const challenges=[['daily','今天记一笔','记录今天的一笔实际收支',20],['save','愿望向前一步','为任意愿望存入一笔',30],['collect','收好一个省钱锦囊','收藏一篇校园攻略',10]];
+const outfits=[['classic','朱红领巾',0,'#E2482E'],['sprout','嫩芽围巾',40,'#628955'],['violet','芋紫蝴蝶结',60,'#8164a4']];
+const key='zhaocaimiao.3.v1';
+function localDate(date=new Date()){return [date.getFullYear(),date.getMonth()+1,date.getDate()].map((v,i)=>String(v).padStart(i?2:4,'0')).join('-');}
+const today=localDate(), currentMonth=today.slice(0,7);
+const uid=()=>globalThis.crypto?.randomUUID?.()??Date.now().toString(36)+Math.random().toString(36).slice(2);
+function seed(){
+ const d=Math.min(1,Number(today.slice(-2))-1);
+ const prev=localDate(new Date(new Date().getFullYear(),new Date().getMonth(),Number(today.slice(-2))-d));
+ return {version:1,ready:false,limit:200000,limits:[70000,15000,20000,15000,35000,10000],accounts:['校园卡','支付宝','现金'],bills:[
+ ['lunch','out',1250,0,'食堂午饭',today,'校园卡'],['tea','out',990,2,'课后奶茶',today,'支付宝'],['bus','out',280,1,'校园巴士',prev,'支付宝'],['books','out',8600,3,'课程参考书',prev,'支付宝'],['allowance','in',200000,0,'本月生活费',currentMonth+'-01','支付宝']
+ ].map(([id,type,cents,cat,memo,date,account])=>({id,type,cents,cat,memo,date,account})),goals:[{id:'travel',name:'毕业去云南旅行',target:500000,weekly:20000,art:'travel',deposits:[{id:'start1',cents:310000,date:today}]},{id:'gadget',name:'降噪耳机',target:120000,weekly:5000,art:'gadget',deposits:[{id:'start2',cents:42000,date:today}]}],favorites:[],joined:{},rewarded:[],coins:0,owned:['classic'],outfit:'classic',nickname:'小林',avatar:'喵',hidden:false,reminder:false,time:'20:00',cycle:'每天'};
 }
-tabs.forEach(b=>b.onclick=()=>goTab(b.dataset.go));
-document.querySelectorAll('[data-go-tab]').forEach(el=>el.onclick=()=>goTab(el.dataset.goTab));
-
-/* 状态二：卡片展开 / 收起，文案跟随状态 */
-document.querySelectorAll('[data-expand]').forEach(c=>{
-  c.addEventListener('click',e=>{
-    if(e.target.closest('button[data-checkin],button[data-bookmark]'))return;
-    c.classList.toggle('open');
-    const t=c.querySelector('[data-toggle]');
-    if(t)t.textContent=c.classList.contains('open')?'收起':'展开';
-  });
-});
-
-/* 状态三：攒钱打卡，按钮四态 + 进度反馈 */
-document.querySelectorAll('[data-checkin]').forEach(btn=>{
-  btn.onclick=e=>{
-    e.stopPropagation();
-    if(btn.classList.contains('done')){toast('今天已经打过卡啦，明天再来～');return;}
-    btn.classList.add('done');
-    const sp=btn.querySelector('span');if(sp)sp.textContent='已打卡';
-    toast('打卡成功，招财猫又帮你攒下一笔！');
-  };
-});
-
-/* 状态四：攻略收藏，已收藏态 + 反馈 */
-document.querySelectorAll('[data-bookmark]').forEach(bm=>{
-  bm.onclick=e=>{
-    e.stopPropagation();
-    bm.classList.toggle('on');
-    toast(bm.classList.contains('on')?'已收藏到省钱锦囊':'已取消收藏');
-  };
-});
-
-/* 通用 toast 反馈 */
-document.querySelectorAll('[data-toast]').forEach(el=>{
-  el.onclick=e=>{e.stopPropagation();toast(el.dataset.toast);};
-});
-
-/* 话题 / 分类 chip 单选 */
-document.querySelectorAll('.topic-chips').forEach(group=>{
-  group.querySelectorAll('.tc').forEach(ch=>{
-    ch.onclick=()=>{group.querySelectorAll('.tc').forEach(x=>x.classList.remove('on'));ch.classList.add('on');};
-  });
-});
-
-/* 新建目标封面单选 */
-document.querySelectorAll('.cover-pick .cp').forEach(cp=>{
-  cp.onclick=()=>{document.querySelectorAll('.cover-pick .cp').forEach(x=>x.classList.remove('on'));cp.classList.add('on');};
-});
-
-/* 设置开关 */
-document.querySelectorAll('.switch').forEach(sw=>{
-  sw.onclick=()=>{sw.classList.toggle('on');toast(sw.classList.contains('on')?'已开启':'已关闭');};
-});
-
-/* 消息行：点击已读 + 反馈 */
-document.querySelectorAll('#sub-messages .menu-row').forEach(row=>{
-  row.onclick=()=>{row.querySelector('.dot')?.remove();toast('已查看这条消息');};
-});
-
-/* 弹窗开关：scrim 与 modal 一起上滑 */
-const scrim=document.getElementById('scrim'),modal=document.getElementById('modal');
-function openModal(on){if(!scrim||!modal)return;scrim.classList.toggle('on',on);modal.classList.toggle('on',on);}
-if(scrim)scrim.onclick=()=>openModal(false);
-document.querySelectorAll('[data-open-modal]').forEach(el=>el.onclick=()=>openModal(true));
-
-/* 分类 chip 选中态 */
-document.querySelectorAll('#catChips .chip').forEach(ch=>{
-  ch.onclick=()=>{
-    document.querySelectorAll('#catChips .chip').forEach(x=>x.classList.remove('on'));
-    ch.classList.add('on');
-  };
-});
-
-/* 保存账单：进入记账成功页 */
-document.getElementById('saveEntry').onclick=()=>{
-  saveRecord();
+let data=seed();
+let active=data.ready?'home':'splash', tab='home', trail=[], month=currentMonth, day=today, entry=null, result=null, opened='', toastTimer, query='', filter='all', categoryFilter='', capture=false, from=0;
+const int=n=>Number.isSafeInteger(n)&&n>=0&&n<=999999999;
+const str=(v,max=60)=>typeof v==='string'&&v.length>0&&v.length<=max;
+const iso=v=>typeof v==='string'&&/^\d{4}-\d\d-\d\d$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
+const unique=list=>new Set(list).size===list.length;
+function valid(d){
+ const base=d&&d.version===1&&typeof d.ready==='boolean'&&int(d.limit)&&d.limit>0&&Array.isArray(d.limits)&&d.limits.length===categories.out.length&&d.limits.every(int)&&d.limits.reduce((a,b)=>a+b,0)<=d.limit;
+ if(!base||!Array.isArray(d.accounts)||!d.accounts.length||!d.accounts.every(x=>str(x,20))||!unique(d.accounts))return false;
+ if(!Array.isArray(d.bills)||!d.bills.every(b=>b&&str(b.id)&&Object.hasOwn(categories,b.type)&&int(b.cat)&&b.cat<categories[b.type].length&&int(b.cents)&&b.cents>0&&typeof b.memo==='string'&&b.memo.length<=80&&iso(b.date)&&d.accounts.includes(b.account))||!unique(d.bills.map(b=>b.id)))return false;
+ if(!Array.isArray(d.goals)||!d.goals.every(g=>g&&str(g.id)&&str(g.name,28)&&int(g.target)&&g.target>0&&int(g.weekly)&&['travel','gadget','goal'].includes(g.art)&&Array.isArray(g.deposits)&&g.deposits.every(p=>p&&str(p.id)&&int(p.cents)&&p.cents>0&&iso(p.date))&&unique(g.deposits.map(p=>p.id))&&g.deposits.reduce((a,p)=>a+p.cents,0)<=g.target)||!unique(d.goals.map(g=>g.id)))return false;
+ return Array.isArray(d.favorites)&&unique(d.favorites)&&d.favorites.every(id=>tips.some(t=>t[0]===id))&&d.joined&&typeof d.joined==='object'&&!Array.isArray(d.joined)&&Object.entries(d.joined).every(([id,value])=>challenges.some(c=>c[0]===id)&&Number.isFinite(value))&&Array.isArray(d.rewarded)&&unique(d.rewarded)&&d.rewarded.every(id=>Object.hasOwn(d.joined,id))&&int(d.coins)&&Array.isArray(d.owned)&&unique(d.owned)&&d.owned.every(id=>outfits.some(o=>o[0]===id))&&d.owned.includes(d.outfit)&&str(d.nickname,14)&&['喵','福','星'].includes(d.avatar)&&typeof d.hidden==='boolean'&&typeof d.reminder==='boolean'&&typeof d.time==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(d.time)&&['每天','工作日','每周日'].includes(d.cycle);
+}
+function commit(change){
+ const next=structuredClone(data);change(next);
+ if(!valid(next))return false;
+ try{if(!capture)localStorage.setItem(key,JSON.stringify(next));}catch{notify('保存失败，请检查浏览器的本地存储权限');return false;}
+ data=next;return true;
+}
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const amount=n=>(n/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const yuan=n=>data.hidden?'••••':'¥'+amount(n);
+const fieldAmount=n=>n===undefined?'':(n/100).toFixed(2);
+const cents=v=>/^\d{1,7}(\.\d{1,2})?$/.test(v??'')?Math.round(Number(v)*100):NaN;
+const sum=(list)=>list.reduce((acc,b)=>acc+b.cents,0);
+const monthBills=()=>data.bills.filter(b=>b.date.startsWith(month));
+const spending=(cat)=>sum(monthBills().filter(b=>b.type==='out'&&(cat===undefined||b.cat===cat)));
+const order=list=>[...list].sort((a,b)=>b.date.localeCompare(a.date));
+const moneyField=(name,value,placeholder='0.00')=>`<input name="${name}" inputmode="decimal" autocomplete="off" value="${fieldAmount(value)}" placeholder="${placeholder}" maxlength="10">`;
+const label=(text,el)=>`<label>${text}${el}</label>`;
+const options=(values,chosen)=>values.map(v=>`<option ${v===chosen?'selected':''}>${esc(v)}</option>`).join('');
+const input=(name,value,max)=>`<input name="${name}" maxlength="${max}" value="${esc(value)}">`;
+const btn=(text,action,cls='soft',nav='')=>`<button type="button" class="${cls}" data-action="${esc(action)}"${nav?` data-nav="${nav}"`:''}>${text}</button>`;
+const nav=(text,target,cls='soft')=>btn(text,'nav:'+target,cls,target.split(':')[0]);
+const form=(kind,inner,cta,preview='')=>`<form class="form" data-form="${kind}">${inner}<p class="error" role="alert"></p><button class="primary full"${preview?` data-nav="${preview}"`:''}>${cta}</button></form>`;
+const meter=(numerator,denominator,tone='meter')=>`<div class="bar ${tone}"><i style="width:${Math.min(100,Math.max(0,denominator?numerator/denominator*100:0))}%"></i></div>`;
+const lines=(entries)=>entries.map(([k,v])=>`<div class="line data-line"><span class="muted">${k}</span><strong>${v}</strong></div>`).join('');
+const art=(scene='gold')=>{
+ const accessories={
+ travel:'<rect x="172" y="111" width="39" height="42" rx="8" fill="#F6B93B"/><path d="M182 111v-8h18v8m-16 13v18m13-18v18" fill="none"/>',
+ gadget:'<path d="M177 130v-8a15 15 0 0 1 30 0v8" fill="none"/><rect x="171" y="126" width="12" height="22" rx="5" fill="#E3DDF5"/><rect x="201" y="126" width="12" height="22" rx="5" fill="#E3DDF5"/>',
+ canteen:'<path d="M171 126h43q-4 25-22 25t-21-25Z" fill="#DDEBD6"/><path d="M180 119q-4-5 1-9m11 9q-5-5 0-10" fill="none"/>',
+ books:'<rect x="171" y="134" width="42" height="15" rx="4" fill="#E3DDF5"/><rect x="177" y="119" width="39" height="15" rx="4" fill="#DDEBD6"/>',
+ shop:'<path d="M176 119h34l5 34h-44Z" fill="#F7D9D0"/><path d="M184 121v-8a9 9 0 0 1 18 0v8" fill="none"/>',
+ house:'<path d="M173 118l20-17 22 17v32h-42Z" fill="#F7D9D0"/><path d="M188 150v-19h13v19" fill="#FFFDF8"/>',
+ budget:'<rect x="173" y="108" width="39" height="44" rx="6" fill="#DDEBD6"/><path d="M182 120h21m-21 9h21m-21 9h13" fill="none"/>',
+ entry:'<rect x="171" y="111" width="43" height="39" rx="6" fill="#F7D9D0"/><path d="M171 119l21 14 22-14" fill="none"/>',
+ goal:'<path d="M171 123h45v28h-45Zm-3-6h51v10h-51m25-10v34m0-34q-16 0-12-9 5-6 12 9 7-15 12-9 4 9-12 9" fill="#F7D9D0"/>'
+ };
+ const scarf=outfits.find(o=>o[0]===data.outfit)?.[3]??'#E2482E';
+ return `<svg class="art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 190" aria-hidden="true"><ellipse cx="120" cy="162" rx="83" ry="10" fill="#2e1b12" opacity=".10"/><g stroke="#342219" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M157 143c39 5 39-36 52-35 13 3 4 29-7 40-10 11-23 16-47 12" fill="#403332"/><path d="M73 126q3-31 47-31 44 0 46 33l-4 20q-2 15-19 15H94q-27 0-23-18Z" fill="#403332"/><path d="M50 72 49 33q0-7 7-4l30 19q30-11 62 0l27-20q7-4 7 4l2 38q9 14 5 27-7 30-68 31-55 1-70-24-10-16-1-32Z" fill="#403332"/><path d="m57 41 20 12-18 10Zm117-1-18 13 18 10Z" fill="#de9a91" stroke="none"/><path d="M100 124q24 7 47-2l8 11-14 12-13-13-7 10-21-7Z" fill="${scarf}"/><g stroke-width="3" fill="none"><path d="M74 82q9-11 19 0m47 0q9-11 18 0m-47 14q7 8 14 0m-71 1-13-4m8 11-12 2m147-10 12-4m-10 12 12 2"/></g><ellipse cx="118" cy="89" rx="4" ry="2.7" fill="#e59c89" stroke="none"/><ellipse cx="72" cy="96" rx="9" ry="4" fill="#bc7973" stroke="none"/><ellipse cx="162" cy="96" rx="9" ry="4" fill="#bc7973" stroke="none"/><path d="M87 137q10-6 14 1h34q7-8 14-1-1 17-31 19-27-2-31-19Z" fill="#F6B93B"/><path d="M101 138q3-11 17-11 13 0 17 11" fill="#ffe099" stroke-width="3"/><g stroke-width="2.5">${accessories[scene]??'<circle cx="192" cy="51" r="11" fill="#F6B93B"/><path d="M188 47h8v8h-8Z" fill="#fff2c8"/>'}</g></g><path d="M31 52v16m-8-8h16m173 22v11m-5-6h10" stroke="#a93423" stroke-width="2.5" stroke-linecap="round"/></svg>`;
 };
-
-/* 多通路：进屏懒加载骨架（等待做成内容） */
-const io=new IntersectionObserver(es=>es.forEach(e=>{
-  if(e.isIntersecting){e.target.classList.remove('skel');io.unobserve(e.target);}
-}),{threshold:.2});
-document.querySelectorAll('.skel').forEach(e=>io.observe(e));
-
-/* 二级子页面：右滑进出，柔和过渡 */
-const subs=[...document.querySelectorAll('.subpage')];
-let subHistory=[]; function closeSub(){const prev=subHistory.pop();subs.forEach(s=>s.classList.toggle('on',s.id===prev));}
-function openSub(id){const active=subs.find(s=>s.classList.contains('on'));if(active&&active.id!==id)subHistory.push(active.id);subs.forEach(s=>s.classList.toggle('on',s.id===id));document.getElementById('flow').scrollTop=0;}
-document.querySelectorAll('[data-open-sub]').forEach(el=>el.onclick=()=>openSub(el.dataset.openSub));
-document.querySelectorAll('[data-close-sub]').forEach(el=>el.onclick=closeSub);
-
-/* 新建目标：保存后返回攒钱页 */
-document.querySelectorAll('[data-create-goal]').forEach(b=>{
-  b.onclick=()=>{closeSub();toast('目标创建成功，已加入攒钱计划');};
+const icon=(name)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${{home:'M6 3h12v18l-3-2-3 2-3-2-3 2V3m3 5h6m-6 4h6m-6 4h3',budget:'M4 5h16v14H4zm4 10v-3m4 3V9m4 6v-5',goal:'M4 9h16v11H4zm-1-3h18v3H3zm9 0v14m0-14C6 7 6 1 9 3l3 3 3-3c3-2 3 4-3 3',planet:'M17 8a6 6 0 1 1-10 8A6 6 0 0 1 17 8ZM4 18c-5-3 14-15 16-12 3 2-6 9-16 12Z',profile:'M8 8a4 4 0 1 1 8 0 4 4 0 0 1-8 0Zm-3 12v-2c0-4 14-4 14 0v2'}[name]}"/></svg>`;
+const hero=(tone,scene,content)=>`<section class="hero ${tone}"><div class="copy stack">${content}</div>${art(scene)}</section>`;
+const heading=(title,link='')=>`<div class="line section"><h2>${title}</h2>${link}</div>`;
+const empty=(message,action='')=>`<div class="empty">${art()}<p>${message}</p>${action}</div>`;
+const rowBills=list=>list.length?`<div class="list">${order(list).map(b=>`<div class="bill ${opened===b.id?'open':''}" data-bill="${esc(b.id)}"><div class="bill-actions" ${opened!==b.id?'inert':''}>${btn('编辑','entry:'+b.id,'soft','entry')}${btn('删除','delete:'+b.id,'danger')}</div><button class="bill-face line" data-action="nav:bill:${esc(b.id)}" data-nav="bill"><span class="badge">${b.type==='out'?categories.out[b.cat][0]:'入'}</span><span class="grow"><strong>${esc(b.memo||categories[b.type][b.cat])}</strong><br><small>${b.date.slice(5)} · ${esc(b.account)}</small></span><strong>${b.type==='out'?'−':'+'}${yuan(b.cents)}</strong></button></div>`).join('')}</div>`:empty('暂无符合条件的账单');
+const goalCard=g=>`<article class="card ${g.art==='gadget'?'pink':'lilac'}">${art(g.art)}<h3>${esc(g.name)}</h3>${meter(sum(g.deposits),g.target)}<p><strong>${yuan(sum(g.deposits))}</strong> / ${yuan(g.target)}</p>${nav('查看愿望','goalitem:'+g.id,'quiet')}</article>`;
+const guideCard=t=>`<article class="card ${{canteen:'mint',books:'lilac',shop:'gold'}[t[0]]}">${art(t[0])}<small>${t[2]}</small><h3>${t[1]}</h3>${nav('读攻略','guide:'+t[0],'quiet')}</article>`;
+const challengeCard=c=>`<article class="card mint"><small>奖励 ${c[3]} 元宝</small><h3>${c[1]}</h3><p>${c[2]}</p>${nav(data.rewarded.includes(c[0])?'已完成 · 查看':data.joined[c[0]]?'进行中 · 查看':'查看挑战','challenge:'+c[0],'quiet')}</article>`;
+const menu=(text,target)=>nav(`${text}<span aria-hidden="true">›</span>`,target,'menu line');
+const period=()=>`<div class="line period" data-period>${btn('‹','month:-1','soft')}<strong>${month.replace('-',' 年 ')} 月</strong>${btn('›','month:1','soft')}</div>`;
+const accountOptions=a=>options(data.accounts,a);
+const remainingDays=()=>{const [y,m]=currentMonth.split('-').map(Number);return new Date(y,m,0).getDate()-Number(today.slice(-2))+1;};
+const reportBars=()=>{const values=Array.from({length:6},(_,i)=>sum(monthBills().filter(b=>b.type==='out'&&Math.min(5,Math.floor((Number(b.date.slice(-2))-1)/5))===i)));const peak=Math.max(1,...values);return '<div class="chart">'+values.map((v,i)=>`<div><i style="height:${Math.max(2,v/peak*90)}px" title="${yuan(v)}"></i><span>${i*5+1}日</span></div>`).join('')+'</div>';};
+const screens={
+ splash:()=>`<div class="art-box gold">${art()}</div><h1>招财喵</h1><p>把日常开销，记成一本温柔的手账。</p><div class="links">${nav('开始使用','guide1','primary')}${nav('跳过引导','setup','quiet')}</div>`,
+ guide1:()=>introCard(1,'entry','pink','开销记得清','记录校园卡、支付宝和现金的每一笔收支。'),
+ guide2:()=>introCard(2,'budget','mint','生活费慢慢花','拆分分类预算，每天知道还能花多少。'),
+ guide3:()=>introCard(3,'goal','lilac','给愿望存一笔','从耳机到毕业旅行，把喜欢的事排进计划。'),
+ setup:()=>`<div class="hero mint"><h2>给这个月一个起点</h2><p>你可以随时在预算和攒钱里调整。</p></div>${form('setup',label('每月生活费（选填）',moneyField('limit',data.limit))+label('第一个愿望（选填）',input('name','',28))+label('愿望金额（选填）',moneyField('target')),'进入账单','home')}${btn('使用示例，稍后设置','ready','quiet','home')}`,
+ home:()=>{const daily=data.bills.filter(x=>x.date===today), left=data.limit-spending();return hero('gold','gold',`<div><small>本月可用预算</small><div class="amount">${yuan(left)}</div></div>`+btn('＋ 记一笔','entry','primary','entry'))+`<div class="grid"><div class="card"><small>今日支出</small><h3>${yuan(sum(daily.filter(x=>x.type==='out')))}</h3></div><div class="card"><small>今日收入</small><h3>${yuan(sum(daily.filter(x=>x.type==='in')))}</h3></div></div><div class="accounting">${nav('搜索账单','search','')}${nav('消费日历','calendar','')}${nav('月度报告','report','')}</div>`+heading('最近账单')+rowBills(order(data.bills).slice(0,8));},
+ budget:()=>{const used=spending(),left=data.limit-used;return hero('mint','budget',`<div><small>本月可用 · ${currentMonth}</small><div class="amount">${yuan(left)}</div></div><p>${left<0?'已超出预算':'日均可用 '+yuan(Math.floor(left/remainingDays()))}</p>`)+`<section class="card"><div class="line"><b>月度生活费</b><b>${yuan(data.limit)}</b></div>${meter(used,data.limit)}<small>已支出 ${yuan(used)} · ${Math.round(used/data.limit*100)}%</small></section>`+heading('分类预算',nav('编辑','limits','quiet'))+`<section class="panel list">${categories.out.map((name,i)=>nav(`<div class="line"><strong>${name}</strong><small>${risk(spending(i),data.limits[i])}</small></div>${meter(spending(i),data.limits[i])}<small>${yuan(spending(i))} / ${yuan(data.limits[i])}</small>`,'category:'+i,'menu')).join('')}</section>`+heading('支出趋势',nav('看报告','report','quiet'))+`<div class="card">${reportBars()}</div>`;},
+ goal:()=>hero('lilac','travel',`<div><small>愿望累计存入</small><div class="amount">${yuan(data.goals.reduce((s,g)=>s+sum(g.deposits),0))}</div></div>`+nav('＋ 新建愿望','newgoal','primary'))+heading('愿望清单')+(data.goals.length?`<div class="rail">${data.goals.map(goalCard).join('')}</div>`:empty('还没有愿望，来写下第一个吧。')),
+ planet:()=>hero('pink','house','<div><small>校园生活研究所</small><h2>省钱星球</h2></div><p>从今天的一件小事开始。</p>'+nav('去猫咪小屋','house','soft'))+heading('校园攻略',nav('全部','guides','quiet'))+`<div class="rail">${tips.map(guideCard).join('')}</div>`+heading('省钱挑战',nav('全部','challenges','quiet'))+`<div class="rail">${challenges.map(challengeCard).join('')}</div>`,
+ profile:()=>hero('gold','gold',`<div><small>${esc(data.avatar)} · 我的手账</small><h2>${esc(data.nickname)}</h2></div>`+nav('编辑资料','identity','soft'))+`<div class="grid"><div class="card mint"><small>完成挑战</small><h3>${data.rewarded.length} 项</h3></div><div class="card lilac"><small>小屋元宝</small><h3>${data.coins} 枚</h3></div></div><div class="list">${menu('账户管理','accounts')}${menu('我的收藏','favorites')}${menu('成就图鉴','achievements')}${menu('猫咪装扮','wardrobe')}${menu('提醒与隐私','settings')}${menu('备份与恢复','backup')}</div>`,
+ bill:id=>{const b=data.bills.find(x=>x.id===id);return b?`<div class="hero pink"><small>${esc(categories[b.type][b.cat])}</small><div class="amount">${b.type==='out'?'−':'+'}${yuan(b.cents)}</div></div><div class="card">${lines([['备注',esc(b.memo)||'—'],['账户',esc(b.account)],['日期',b.date],['类型',b.type==='out'?'支出':'收入']])}</div><div class="grid">${btn('编辑账单','entry:'+id,'primary','entry')}${btn('删除账单','delete:'+id,'soft')}</div>`:empty('这笔账单已删除');},
+ result:()=>hero('mint','goal',`<div><small>已保存到账本</small><div class="amount">${yuan(result?.bill.cents??1250)}</div></div><p>本月可用 ${yuan(data.limit-spending())}</p>`)+`<div class="grid">${nav('返回账单','home','primary')}${btn('撤销本次','undoResult','soft','home')}</div>`,
+ search:()=>`<div class="form"><input class="search" aria-label="搜索分类或备注" placeholder="搜索分类或备注" value="${esc(query)}"><label>收支类型<select id="filter"><option value="all">全部</option><option value="out" ${filter==='out'?'selected':''}>支出</option><option value="in" ${filter==='in'?'selected':''}>收入</option></select></label><label>分类<select id="categoryFilter"><option value="">全部分类</option>${options([...categories.out,...categories.in],categoryFilter)}</select></label></div><div id="matches">${matches()}</div>`,
+ calendar:()=>{const [y,m]=month.split('-').map(Number),offset=(new Date(y,m-1,1).getDay()+6)%7,n=new Date(y,m,0).getDate();return period()+`<div class="card calendar">${'一二三四五六日'.split('').map(a=>'<small>'+a+'</small>').join('')}${'<span></span>'.repeat(offset)}${Array.from({length:n},(_,i)=>{const date=month+'-'+String(i+1).padStart(2,'0'),total=sum(monthBills().filter(b=>b.date===date&&b.type==='out'));return btn((i+1)+(total?`<small>${data.hidden?'•':Math.ceil(total/100)}</small>`:''),'day:'+date,date===day?'on':'');}).join('')}</div>`+heading(day+' 流水')+rowBills(monthBills().filter(b=>b.date===day));},
+ report:()=>period()+`<div class="grid"><section class="card pink"><small>当月支出</small><h3>${yuan(spending())}</h3></section><section class="card mint"><small>当月收入</small><h3>${yuan(sum(monthBills().filter(b=>b.type==='in')))}</h3></section></div><div class="card"><h2>每五日支出</h2>${reportBars()}</div><div class="card"><h2>分类支出</h2>${lines(categories.out.map((name,i)=>[name,yuan(spending(i))]))}</div>`,
+ limits:()=>form('limits',label('本月生活费',moneyField('limit',data.limit))+categories.out.map((name,i)=>label(name,moneyField('c'+i,data.limits[i]))).join(''),'保存预算','budget'),
+ category:id=>{const index=Number(id),count=spending(index),cap=data.limits[index];return hero('mint','budget',`<div><small>${categories.out[index]}</small><div class="amount">${yuan(count)}</div></div><p>${risk(count,cap)} · 额度 ${yuan(cap)}</p>`)+nav('修改分类额度','limits')+heading('本月相关账单')+rowBills(monthBills().filter(b=>b.type==='out'&&b.cat===index));},
+ newgoal:()=>form('newgoal',label('愿望名称',input('name','',28))+label('目标金额',moneyField('target'))+label('每周计划存入（选填）',moneyField('weekly'))+label('愿望贴纸','<select name="art"><option value="travel">旅行</option><option value="gadget">数码</option><option value="goal">礼物</option></select>'),'创建愿望','goalitem'),
+ goalitem:id=>{const g=data.goals.find(x=>x.id===id);if(!g)return empty('找不到这个愿望');const saved=sum(g.deposits),rest=g.target-saved;return hero('lilac',g.art,`<div><small>${esc(g.name)}</small><div class="amount">${yuan(saved)}</div></div><p>目标 ${yuan(g.target)}</p>`)+`<div class="card">${meter(saved,g.target)}<p>${!rest?'已达成愿望':g.weekly?'按每周计划，约 '+Math.ceil(rest/g.weekly)+' 周达成':'还差 '+yuan(rest)}</p><small>达到 25%、50%、100% 分别解锁阶段成就。</small></div>`+nav(rest?'存入一笔':'查看达成卡片',(rest?'deposit:':'fulfilled:')+id,'primary')+heading('存入记录')+`<div class="card">${g.deposits.length?lines(order(g.deposits).map(p=>[p.date,yuan(p.cents)])):'还没有存入记录'}</div>`;},
+ deposit:id=>{const g=data.goals.find(x=>x.id===id);return `<div class="card"><h2>${esc(g.name)}</h2><p>剩余目标 ${yuan(g.target-sum(g.deposits))}</p></div>`+form('deposit',label('本次存入',moneyField('value')),'确认存入','goalitem');},
+ fulfilled:id=>hero('gold','goal',`<div><small>愿望已达成</small><h2>${esc(data.goals.find(g=>g.id===id)?.name??'我的愿望')}</h2></div><p>每次存入都算数。</p>`)+nav('看看成就图鉴','achievements','primary'),
+ guides:()=>`<div class="stack">${tips.map(guideCard).join('')}</div>`,
+ guide:id=>{const t=tips.find(t=>t[0]===id);return hero('mint',id,`<div><small>${t[2]}</small><h2>${t[1]}</h2></div>`)+`<p class="card">${t[3]}</p>`+btn(data.favorites.includes(id)?'取消收藏':'收藏攻略','favorite:'+id,'primary')+nav('我的收藏','favorites');},
+ favorites:()=>data.favorites.length?`<div class="stack">${tips.filter(t=>data.favorites.includes(t[0])).map(guideCard).join('')}</div>`:empty('收藏过的攻略会出现在这里。',nav('浏览校园攻略','guides','quiet')),
+ challenges:()=>`<div class="stack">${challenges.map(challengeCard).join('')}</div>`,
+ challenge:id=>{const c=challenges.find(c=>c[0]===id),joined=Object.hasOwn(data.joined,id),done=data.rewarded.includes(id);return hero('mint','goal',`<div><small>挑战奖励 · ${c[3]} 元宝</small><h2>${c[1]}</h2></div>`)+`<div class="card"><p>${c[2]}</p><p class="muted">${done?'已领取奖励':joined?(eligible(id)?'条件已达成':'挑战进行中'):'加入后开始记录进度'}</p></div>`+(done?nav('去猫咪小屋','house','primary'):joined?btn('领取奖励','claim:'+id,'primary'):btn('加入挑战','join:'+id,'primary'))+(joined&&!done?nav({daily:'去账单',save:'去攒钱',collect:'去攻略'}[id],{daily:'home',save:'goal',collect:'guides'}[id]):'');},
+ house:()=>hero('lilac','house',`<div><small>虚拟元宝</small><div class="amount">${data.coins}</div></div><p>完成挑战可以获得元宝。</p>`)+`<div class="list">${menu('猫咪装扮','wardrobe')}${menu('成就图鉴','achievements')}${menu('省钱挑战','challenges')}</div>`,
+ achievements:()=>`<div class="grid">${[['第一笔',data.bills.some(b=>b.created)],['收藏家',data.favorites.length>0],['挑战达人',data.rewarded.length>0],...([25,50,100].map(n=>['愿望 '+n+'%',data.goals.some(g=>sum(g.deposits)/g.target>=n/100)]))].map(([name,on])=>`<div class="card ${on?'gold':''}"><span class="badge">${on?'得':'待'}</span><h3>${name}</h3><small>${on?'已解锁':'未解锁'}</small></div>`).join('')}</div>`,
+ wardrobe:()=>hero('pink','gold',`<div><small>虚拟元宝</small><div class="amount">${data.coins}</div></div>`)+`<div class="rail">${outfits.map(([id,name,price,color])=>`<article class="card"><span class="badge" style="background:${color}"></span><h3>${name}</h3><p>${data.owned.includes(id)?'已拥有':price+' 元宝'}</p>${data.outfit===id?'<span class="tag">穿戴中</span>':btn(data.owned.includes(id)?'穿戴':'兑换并穿戴','outfit:'+id,'quiet')}</article>`).join('')}</div>`,
+ identity:()=>form('identity',label('昵称',input('name',data.nickname,14))+label('头像贴纸',`<select name="avatar">${options(['喵','福','星'],data.avatar)}</select>`),'保存资料','profile'),
+ accounts:()=>`<div class="card">${data.accounts.map((name,i)=>`<div class="line data-line"><span>${esc(name)}</span>${btn('移除','accountDelete:'+i,'quiet')}</div>`).join('')}</div>`+form('account',label('新增账户',input('name','',20)),'添加账户'),
+ settings:()=>form('settings',label('金额隐藏',`<select name="hidden"><option value="0">显示金额</option><option value="1" ${data.hidden?'selected':''}>隐藏金额</option></select>`)+label('提醒（原型模拟）',`<select name="reminder"><option value="0">关闭</option><option value="1" ${data.reminder?'selected':''}>开启</option></select>`)+label('提醒时间',`<input type="time" name="time" value="${data.time}" required>`)+label('提醒周期',`<select name="cycle">${options(['每天','工作日','每周日'],data.cycle)}</select>`)+ '<p class="muted">账本保存在当前浏览器。提醒设置仅供原型演示，不发送系统通知。</p>','保存设置','profile'),
+ backup:()=>`<div class="card"><h2>导出账本</h2><p>保存 JSON 文件，可在其他浏览器恢复。</p>${btn('下载备份','export','primary')}</div><div class="card form"><h2>从备份恢复</h2><p>恢复会替换当前账本。</p><label>选择 JSON 备份<input type="file" id="backupFile" accept=".json,application/json"></label>${btn('检查并恢复','restore','soft')}<p class="error" id="backupError" role="alert"></p></div>`
+};
+function introCard(i,scene,tone,title,description){return `<div class="art-box ${tone}">${art(scene)}</div><div class="dots">第 ${i} 步，共 3 步</div><h1>${title}</h1><p>${description}</p><div class="links">${nav(i===3?'开始设置':'下一步',i===3?'setup':'guide'+(i+1),'primary')}${nav('跳过引导','setup','quiet')}${nav('上一步',i===1?'splash':'guide'+(i-1),'quiet')}</div>`;}
+function risk(n,d){return n>d?'已超支':!d?'未分配':n/d>=.8?'接近上限':'额度充足';}
+function matches(){return rowBills(data.bills.filter(b=>(filter==='all'||b.type===filter)&&(!categoryFilter||categories[b.type][b.cat]===categoryFilter)&&(b.memo+' '+categories[b.type][b.cat]).toLowerCase().includes(query.toLowerCase())));}
+function eligible(id){return {daily:()=>data.bills.some(b=>b.date===today&&b.created>=data.joined[id]),save:()=>data.goals.some(g=>g.deposits.some(p=>p.created>=data.joined[id])),collect:()=>data.favorites.length>0}[id]();}
+function notify(message,undo){
+ clearTimeout(toastTimer);$('.toast')?.remove();
+ const alert=document.createElement('div');alert.className='toast line';alert.setAttribute('role','status');const span=document.createElement('span');span.textContent=message;alert.append(span);
+ if(undo){const button=document.createElement('button');button.textContent='撤销';button.onclick=()=>{if(undo()){render(true);notify('已撤销');}};alert.append(button);}
+ app.append(alert);toastTimer=setTimeout(()=>alert.remove(),undo?7000:2700);
+}
+let context='';
+function show(destination, direction=0){
+ const [next,arg='']=destination.split(':');
+ if(!Object.hasOwn(screens,next))return;
+ if(next===active&&arg===context)return;
+ const old=active,oldArg=context;
+ if(tabs.includes(next)){tab=next;trail=[];}else if(!['splash','guide1','guide2','guide3','setup'].includes(next)){trail.push([old,oldArg,month,day]);}
+ active=next;context=arg;opened='';from=direction;
+ if(['home','budget','category','report','calendar'].includes(next))month=currentMonth;
+ if(next==='calendar')day=today;
+ if(next==='search'){query='';filter='all';categoryFilter='';}
+ render();
+}
+function back(){
+ if(entry){closeEntry();return;}
+ const [previous,id,savedMonth,savedDay]=trail.pop()??[tab,'',currentMonth,today];
+ active=previous;context=id;month=savedMonth;day=savedDay;opened='';from=-1;render();
+}
+function render(keep=false){
+ const previous=$('main')?.scrollTop??0,primary=tabs.includes(active),intro=active==='splash'||active.startsWith('guide')&&/\d$/.test(active);
+ const head=intro?'':`<header class="head ${primary?'':'subhead'}">${primary||active==='setup'?'':btn('‹','back','back','BACK')}<h1>${titles[active]}</h1>${active==='home'?nav('日历','calendar','quiet'):''}</header>`;
+ const bottom=primary?`<nav class="nav" aria-label="一级导航">${tabs.map(t=>`<button data-action="nav:${t}" data-nav="${t}" ${t===active?'aria-current="page"':''}>${icon(t)}${titles[t]}</button>`).join('')}</nav>`:'';
+ app.innerHTML=head+`<main class="stack ${intro?'intro':''} ${from?'enter':''}" style="--from:${from*12}px">${screens[active](context)}</main>`+bottom;
+ app.dataset.screen=active;document.title=titles[active]+' · 招财喵';from=0;
+ if(keep)$('main').scrollTop=previous;
+ if(entry)renderEntry();
+}
+function renderEntry(){
+ $('.modal-wrap')?.remove();
+ const draft=entry.draft;
+ const modal=document.createElement('div');modal.className='modal-wrap';modal.dataset.overlay='entry';
+ modal.innerHTML=`<section class="modal ${entry.expanded?'expanded':''}" role="dialog" aria-modal="true" aria-label="记一笔"><button type="button" class="handle" aria-label="展开或收起记账表单" data-action="expand">拖动展开 / 收起</button><form class="form" data-form="entry"><div class="line"><h2>${entry.id?'编辑账单':'记一笔'}</h2>${btn('关闭','closeEntry','quiet','BACK')}</div><div class="grid">${btn('支出','type:out',draft.type==='out'?'primary':'soft')}${btn('收入','type:in',draft.type==='in'?'primary':'soft')}</div>${label('金额',`<input name="value" inputmode="decimal" placeholder="0.00" value="${esc(draft.value)}" maxlength="10">`)}${label('分类',`<select name="cat">${options(categories[draft.type],draft.cat)}</select>`)}${label('账户',`<select name="account">${accountOptions(draft.account)}</select>`)}${label('日期',`<input name="date" type="date" value="${esc(draft.date)}" required>`)}${label('备注',input('memo',draft.memo,80))}<p class="error" role="alert"></p><button class="primary" data-nav="result">保存账单</button></form></section>`;
+ app.append(modal);[...app.children].filter(el=>el!==modal).forEach(el=>el.inert=true);
+}
+function openEntry(id=''){
+ const b=data.bills.find(x=>x.id===id);
+ const draft=b?{...b,value:fieldAmount(b.cents),cat:categories[b.type][b.cat]}:{type:'out',value:'',cat:categories.out[0],account:data.accounts[0],date:today,memo:''};
+ entry={id,draft,original:JSON.stringify(draft),expanded:false};renderEntry();
+}
+function closeEntry(){
+ if(!entry)return;
+ if(JSON.stringify(entry.draft)!==entry.original&&!confirm('放弃这次未保存的修改？'))return;
+ entry=null;$('.modal-wrap')?.remove();[...app.children].forEach(el=>el.inert=false);
+}
+function changeMonth(by){const [y,m]=month.split('-').map(Number);month=localDate(new Date(y,m-1+by,1)).slice(0,7);day=month+'-01';opened='';render();}
+function only(action){
+ const [verb,id]=action.split(':');
+ if(verb==='nav'){show(action.slice(4));return;}
+ if(verb==='entry'){openEntry(id);return;}
+ if(verb==='back'){back();return;}
+ if(verb==='closeEntry'){closeEntry();return;}
+ if(verb==='expand'){entry.expanded=!entry.expanded;$('.modal').classList.toggle('expanded',entry.expanded);return;}
+ if(verb==='type'){entry.draft.type=id;entry.draft.cat=categories[id][0];renderEntry();return;}
+ if(verb==='month'){changeMonth(Number(id));return;}
+ if(verb==='day'){day=id;render(true);return;}
+ if(verb==='ready'){if(commit(d=>d.ready=true))show('home');return;}
+ if(verb==='favorite'){const has=data.favorites.includes(id);if(commit(d=>d.favorites=has?d.favorites.filter(v=>v!==id):[...d.favorites,id])){render(true);notify(has?'已取消收藏':'已加入我的收藏');}return;}
+ if(verb==='join'){if(!Object.hasOwn(data.joined,id)&&commit(d=>d.joined[id]=Date.now())){render(true);notify('已加入挑战');}return;}
+ if(verb==='claim'){const c=challenges.find(x=>x[0]===id);if(data.rewarded.includes(id)||!Object.hasOwn(data.joined,id)||!eligible(id)){notify('完成挑战条件后即可领取');return;}if(commit(d=>{d.rewarded.push(id);d.coins+=c[3];})){render(true);notify('收到 '+c[3]+' 枚元宝');}return;}
+ if(verb==='outfit'){const price=outfits.find(x=>x[0]===id)[2];if(!data.owned.includes(id)&&data.coins<price){notify('元宝不足，可先完成挑战');return;}if(commit(d=>{if(!d.owned.includes(id)){d.coins-=price;d.owned.push(id);}d.outfit=id;})){render(true);notify('装扮已更新');}return;}
+ if(verb==='accountDelete'){const name=data.accounts[id];if(data.accounts.length<2||data.bills.some(b=>b.account===name)){notify('请保留至少一个账户，已有账单的账户不能移除');return;}if(commit(d=>d.accounts.splice(Number(id),1))){render(true);notify('账户已移除');}return;}
+ if(verb==='delete'){
+  const b=data.bills.find(b=>b.id===id);if(!b)return;
+  if(commit(d=>d.bills=d.bills.filter(x=>x.id!==id))){if(active==='bill')back();else render(true);notify('账单已删除',()=>commit(d=>d.bills.push(b)));}
+  return;
+ }
+ if(verb==='undoResult'&&result){const previous=result.previous;if(commit(d=>{d.bills=d.bills.filter(x=>x.id!==result.bill.id);if(previous)d.bills.push(previous);})){result=null;show('home');notify('已撤销本次保存');}return;}
+ if(verb==='export'){
+  const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+  const a=document.createElement('a');a.href=url;a.download='招财喵-'+today+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);return;
+ }
+ if(verb==='restore')restore();
+}
+async function restore(){
+ const file=$('#backupFile')?.files[0],error=$('#backupError');
+ if(!file||file.size>5_000_000){error.textContent='请选择 5 MB 以内的 JSON 备份。';return;}
+ try{
+  const next=JSON.parse(await file.text());
+  if(active!=='backup'||error!==$('#backupError'))return;
+  if(!valid(next)){error.textContent='备份版本或账本内容无效。';return;}
+  if(confirm('用备份替换当前账本？')&&commit(d=>Object.assign(d,next))){render();notify('账本已恢复');}
+ }catch{if(error.isConnected)error.textContent='无法读取此 JSON 文件。';}
+}
+app.addEventListener('click',event=>{
+ const hit=event.target.closest('[data-action]');
+ if(hit){only(hit.dataset.action);return;}
+ if(event.target.classList.contains('modal-wrap'))closeEntry();
 });
-
-
-/* 本地演示数据：以原始样例为基线，新增记录以分为单位计算 */
-const $=q=>document.querySelector(q), money=n=>(n/100).toFixed(2); let records=[], lastRecord=null, entryType='expense';
-const categories={expense:['餐饮外卖','网购服饰','奶茶零食','聚餐社交','学习资料','娱乐会员'],income:['兼职收入','生活费','奖学金','其他收入']};
-function selectType(type){entryType=type;document.querySelectorAll('[data-entry-type]').forEach(b=>b.classList.toggle('on',b.dataset.entryType===type));const chips=$('#catChips');chips.replaceChildren();categories[type].forEach((name,i)=>{const b=document.createElement('button');b.className='chip'+(i===0?' on':'');b.textContent=name;b.onclick=()=>{chips.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));};chips.append(b);});}
-document.querySelectorAll('[data-entry-type]').forEach(b=>b.onclick=()=>selectType(b.dataset.entryType));
-function syncRecords(){const expense=records.filter(r=>r.type==='expense').reduce((a,r)=>a+r.cents,0), income=records.filter(r=>r.type==='income').reduce((a,r)=>a+r.cents,0), remaining=62850-expense, used=137150+expense, pct=Math.round(used/200000*100);$('#todaySpent').textContent=money(2240+expense);$('#homeBudget').textContent='本月剩余预算 ¥'+money(remaining);$('.overview .ov-chip .val').textContent='+¥'+money(income);$('.budget-head .big').firstChild.textContent='¥'+money(remaining)+' ';$('.budget-head .track i').style.width=Math.min(100,pct)+'%';const labels=$('.budget-head').lastElementChild.children;labels[0].textContent='已用 ¥'+money(used);labels[1].textContent=pct+'%';const stats=document.querySelectorAll('#sub-stat .ov-chip .val');stats[0].textContent='¥'+money(used);stats[1].textContent='¥'+money(80000+income);document.querySelectorAll('.budget-list .bitem').forEach(el=>{const name=el.querySelector('.bt').textContent;const base={'餐饮外卖':[574,700],'网购服饰':[320,500],'奶茶零食':[90,200],'聚餐社交':[90,300],'学习资料':[27,150]}[name];if(!base)return;const n=base[0]*100+records.filter(r=>r.type==='expense'&&r.cat===name).reduce((a,r)=>a+r.cents,0), ratio=n/(base[1]*100);el.querySelector('.bamt').textContent=money(n)+'/'+base[1]+(ratio>1?' 超支':ratio>=.8?' 临近':'');el.querySelector('.track i').style.width=Math.min(100,ratio*100)+'%';});const list=$('[data-panel="home"] .rows');list.querySelectorAll('.new-record').forEach(x=>x.remove());records.forEach(r=>{const row=document.createElement('div');row.className='row new-record';const meta=document.createElement('div');meta.className='meta';const title=document.createElement('div');title.className='t';title.textContent=r.memo||r.cat;const sub=document.createElement('div');sub.className='s';sub.textContent=r.cat+' · 刚刚';meta.append(title,sub);const end=document.createElement('div');end.className='amt';end.textContent=(r.type==='expense'?'-':'+')+money(r.cents);row.append(meta,end);list.prepend(row);});return remaining;}
-function saveRecord(){const input=$('#amountNum'), raw=input.value.trim();if(!/^\d{1,7}(\.\d{1,2})?$/.test(raw)||Number(raw)<=0){$('#entryError').textContent='请输入大于 0 的金额，最多两位小数';input.focus();return;}const r={cents:Math.round(Number(raw)*100),cat:$('#catChips .on').textContent,type:entryType,memo:$('.memo input').value.trim()};records.push(r);lastRecord=r;const remaining=syncRecords();$('#sub-result .big-amt').textContent=(r.type==='expense'?'-':'+')+money(r.cents);$('#sub-result .chip').textContent=r.cat+(r.memo?' · '+r.memo:'');const kv=document.querySelectorAll('#sub-result .kv-v');kv[0].textContent=r.cat;kv[1].textContent='刚刚';kv[2].textContent='¥'+money(remaining);$('#undoEntry').disabled=false;input.value='';$('.memo input').value='';$('#entryError').textContent='';openModal(false);openSub('sub-result');}
-$('#undoEntry').onclick=()=>{if(!lastRecord)return;records=records.filter(r=>r!==lastRecord);lastRecord=null;syncRecords();closeSub();toast('已撤销记账');};
-let touchStart=null;const app=$('#app');app.addEventListener('touchstart',e=>{if(e.touches.length!==1||e.target.closest('input,textarea,.topic-chips,.chip-row'))return;touchStart=[e.touches[0].clientX,e.touches[0].clientY];},{passive:true});app.addEventListener('touchcancel',()=>touchStart=null);app.addEventListener('touchend',e=>{if(!touchStart)return;const dx=e.changedTouches[0].clientX-touchStart[0],dy=e.changedTouches[0].clientY-touchStart[1];touchStart=null;if(Math.abs(dx)<65||Math.abs(dx)<Math.abs(dy)*1.5)return;if(modal.classList.contains('on'))return;if(subs.some(s=>s.classList.contains('on'))){if(dx>0)closeSub();return;}const i=tabs.findIndex(b=>b.classList.contains('on')), next=i+(dx<0?1:-1);if(tabs[next])goTab(tabs[next].dataset.go);},{passive:true});
-
-/* 关键屏声明：截图器只枚举这份清单 */
+app.addEventListener('input',event=>{
+ const input=event.target;
+ if(entry&&input.closest('[data-form=entry]')&&input.name)entry.draft[input.name]=input.value;
+ if(input.matches('.search')){query=input.value;$('#matches').innerHTML=matches();}
+});
+app.addEventListener('change',event=>{
+ if(entry&&event.target.closest('[data-form=entry]')&&event.target.name)entry.draft[event.target.name]=event.target.value;
+ if(event.target.id==='filter'){filter=event.target.value;$('#matches').innerHTML=matches();}
+ if(event.target.id==='categoryFilter'){categoryFilter=event.target.value;$('#matches').innerHTML=matches();}
+});
+app.addEventListener('submit',event=>{
+ event.preventDefault();
+ const form=event.target,f=Object.fromEntries(new FormData(form)),kind=form.dataset.form;
+ const fail=message=>{$('.error',form).textContent=message;};
+ const save=change=>{if(commit(change))return true;fail('未能保存，请检查数据与本地存储。');return false;};
+ if(kind==='entry'){
+  const value=cents(f.value);
+  if(!int(value)||value<=0)return fail('请输入大于 0 的金额，最多两位小数。');
+  const previous=data.bills.find(b=>b.id===entry.id),cat=categories[entry.draft.type].indexOf(f.cat);
+  const bill={id:entry.id||uid(),type:entry.draft.type,cents:value,cat,memo:f.memo.trim(),account:f.account,date:f.date,created:previous?.created??Date.now()};
+  if(!save(d=>{d.bills=d.bills.filter(b=>b.id!==bill.id);d.bills.unshift(bill);}))return;
+  entry=null;result={bill,previous};show('result');return;
+ }
+ if(kind==='setup'||kind==='limits'){
+  const value=f.limit?cents(f.limit):kind==='setup'?data.limit:NaN;
+  if(!int(value)||value===0)return fail('生活费须大于 0，最多两位小数。');
+  const caps=kind==='limits'?categories.out.map((_,i)=>f['c'+i]?cents(f['c'+i]):0):data.limits.map(v=>Math.floor(v*value/data.limit));
+  if(caps.some(v=>!int(v))||caps.reduce((n,v)=>n+v,0)>value)return fail('请检查分类金额，分配合计不能超过生活费。');
+  const name=f.name?.trim(),target=cents(f.target);
+  if(kind==='setup'&&(name||f.target)&&(!name||!int(target)||!target))return fail('请填写完整的愿望名称和目标金额。');
+  if(save(d=>{d.limit=value;d.limits=caps;d.ready=true;if(name)d.goals.unshift({id:uid(),name,target,weekly:0,art:'goal',deposits:[]});})){show(kind==='setup'?'home':'budget');notify('预算已保存');}return;
+ }
+ if(kind==='newgoal'){
+  const name=f.name.trim(),target=cents(f.target),weekly=f.weekly?cents(f.weekly):0;
+  if(!name||!target||!int(target)||!int(weekly))return fail('请填写愿望名称、有效目标金额和每周计划。');
+  const id=uid();if(save(d=>d.goals.unshift({id,name,target,weekly,art:f.art,deposits:[]})))show('goalitem:'+id);return;
+ }
+ if(kind==='deposit'){
+  const value=cents(f.value),id=context,g=data.goals.find(g=>g.id===id),before=sum(g.deposits);
+  if(!value||!int(value)||before+value>g.target)return fail('存入金额必须大于 0，且不能超过剩余目标。');
+  if(save(d=>d.goals.find(g=>g.id===id).deposits.unshift({id:uid(),cents:value,date:today,created:Date.now()}))){
+   back();if(before+value===g.target)show('fulfilled:'+id);else{const reached=[.25,.5].find(p=>before<g.target*p&&(before+value)>=g.target*p);notify(reached?'已解锁愿望 '+(reached*100)+'% 成就':'存入成功');}
+  }return;
+ }
+ if(kind==='identity'){const name=f.name.trim();if(!name)return fail('请输入昵称。');if(save(d=>{d.nickname=name;d.avatar=f.avatar;}))show('profile');return;}
+ if(kind==='account'){const name=f.name.trim();if(!name||data.accounts.includes(name))return fail('请输入未使用的账户名称。');if(save(d=>d.accounts.push(name))){render(true);notify('账户已添加');}return;}
+ if(kind==='settings'&&save(d=>{d.hidden=f.hidden==='1';d.reminder=f.reminder==='1';d.time=f.time;d.cycle=f.cycle;})){show('profile');notify('设置已保存');}
+});
+let gesture=null,suppressClick=false;
+const intros=['splash','guide1','guide2','guide3','setup'];
+function startGesture(e){
+ suppressClick=false;
+ if(gesture||!e.isPrimary||e.button!==0||e.target.closest('input,select,label,.nav'))return;
+ const rail=e.target.closest('.rail'),row=e.target.closest('.bill-face'),period=e.target.closest('.period'),handle=e.target.closest('.handle'),main=$('main');
+ if(entry&&!handle)return;
+ const edge=e.clientX-app.getBoundingClientRect().left<26;
+ const mode=handle?'sheet':rail?'rail':row?'bill':period?'period':tabs.includes(active)?'tab':intros.includes(active)?'intro':edge?'back':'';
+ if(!mode||mode==='rail'&&e.pointerType!=='mouse')return;
+ gesture={pointer:e.pointerId,mode,x:e.clientX,y:e.clientY,rail,row,main,scroll:rail?.scrollLeft??0,locked:false,el:handle?.parentElement??row??(period??main)};
+}
+function movingGesture(e){
+ if(!gesture||gesture.pointer!==e.pointerId)return;
+ const g=gesture,dx=e.clientX-g.x,dy=e.clientY-g.y,vertical=g.mode==='sheet';
+ const distance=vertical?dy:dx,other=vertical?dx:dy;
+ if(!g.locked){
+  if(Math.abs(other)>9&&Math.abs(other)>Math.abs(distance)*1.1){gesture=null;return;}
+  if(Math.abs(distance)<12||Math.abs(distance)<Math.abs(other)*1.25)return;
+  g.locked=true;app.setPointerCapture(e.pointerId);
+ }
+ if(e.cancelable)e.preventDefault();
+ if(g.mode==='rail'){g.rail.style.scrollSnapType='none';g.rail.scrollLeft=g.scroll-dx;return;}
+ g.el.classList.add('dragging');
+ if(g.mode==='bill'){const existing=g.row.parentElement.dataset.bill===opened?-112:0;g.row.style.transform='translateX('+Math.min(0,Math.max(-112,existing+dx))+'px)';}
+ else if(vertical)g.el.style.transform='translateY('+Math.max(entry.expanded?-8:-24,dy*.65)+'px)';
+ else g.el.style.transform='translateX('+Math.max(-60,Math.min(60,dx*.45))+'px)';
+}
+function endGesture(e,cancel=false){
+ if(!gesture||gesture.pointer!==e.pointerId)return;
+ const g=gesture;gesture=null;
+ if(g.rail)g.rail.style.scrollSnapType='';
+ if(!g.locked)return;
+ g.el.classList.remove('dragging');g.el.style.transform='';
+ suppressClick=true;setTimeout(()=>suppressClick=false,120);
+ if(cancel)return;
+ const dx=e.clientX-g.x,dy=e.clientY-g.y,step=dx<0?1:-1;
+ if(g.mode==='sheet'){
+  if(dy>65){if(entry.expanded)only('expand');else closeEntry();}
+  else if(dy< -50&&!entry.expanded)only('expand');
+  return;
+ }
+ if(Math.abs(dx)<52)return;
+ if(g.mode==='tab'){const next=tabs[tabs.indexOf(active)+step];if(next)show(next,step);}
+ if(g.mode==='intro'){const next=intros[intros.indexOf(active)+step];if(next)show(next,step);}
+ if(g.mode==='back'&&dx>0)back();
+ if(g.mode==='period')changeMonth(step);
+ if(g.mode==='bill'){opened=dx<0?g.row.parentElement.dataset.bill:'';render(true);}
+}
+app.addEventListener('pointerdown',startGesture);
+app.addEventListener('pointermove',movingGesture);
+app.addEventListener('pointerup',event=>endGesture(event));
+app.addEventListener('pointercancel',event=>endGesture(event,true));
+app.addEventListener('click',event=>{if(suppressClick){event.preventDefault();event.stopImmediatePropagation();}},true);
+document.addEventListener('keydown',event=>{if(event.key==='Escape'){if(entry)closeEntry();else if(trail.length)back();}});
+try{const stored=JSON.parse(localStorage.getItem(key));if(valid(stored)){data=stored;active=data.ready?'home':'splash';}}catch{}
+const previewArgs={bill:'lunch',category:'0',goalitem:'travel',deposit:'travel',fulfilled:'travel',guide:'canteen',challenge:'daily'};
+const extras={
+ 'entry-expanded':['记账 · 展开','entry',()=>{openEntry();entry.expanded=true;renderEntry();}],
+ 'entry-income':['记账 · 收入','entry',()=>{openEntry();only('type:in');}],
+ 'row-open':['账单 · 左滑操作','home',()=>{opened='lunch';}],
+ 'calendar-prev':['日历 · 上个月','calendar',()=>changeMonth(-1)],
+ 'report-prev':['报告 · 上个月','report',()=>changeMonth(-1)],
+ 'guide-saved':['攻略 · 已收藏','guide',()=>{data.favorites=['canteen'];}],
+ 'challenge-joined':['挑战 · 进行中','challenge',()=>{data.joined.daily=Date.now();}],
+ 'challenge-done':['挑战 · 奖励已领','challenge',()=>{data.joined.daily=Date.now();data.rewarded=['daily'];data.coins=20;}],
+ 'goal-newborn':['愿望 · 新建成功','goalitem',()=>{data.goals[0]={id:'travel',name:'我的新愿望',target:60000,weekly:10000,art:'goal',deposits:[]};}],
+ 'budget-risk':['预算 · 风险状态','budget',()=>{data.limit=10600;data.limits=[1000,1000,2000,2000,2000,1000];}],
+ 'home-empty':['账单 · 空状态','home',()=>{data.bills=[];}],
+ 'favorite-empty':['收藏 · 空状态','favorites',()=>{data.favorites=[];}],
+ 'form-error':['记账 · 输入异常','entry',()=>{openEntry();$('.modal .error').textContent='请输入大于 0 的金额，最多两位小数。';}],
+};
+const demoLinks={
+ entry:{'type:in':'entry-income',expand:'entry-expanded'},
+ 'entry-income':{'type:out':'entry',expand:'entry-expanded'},
+ 'entry-expanded':{expand:'entry'},
+ home:{'nav:calendar':'calendar'},
+ 'row-open':{'delete:lunch':'home'},
+ calendar:{'month:-1':'calendar-prev'},
+ 'calendar-prev':{'month:1':'calendar'},
+ report:{'month:-1':'report-prev'},
+ 'report-prev':{'month:1':'report'},
+ guide:{'favorite:canteen':'guide-saved'},
+ 'guide-saved':{'favorite:canteen':'guide'},
+ challenge:{'join:daily':'challenge-joined'},
+ 'challenge-joined':{'claim:daily':'challenge-done'},
+};
+function wireCapture(id){
+ const links=demoLinks[id]??{};
+ for(const el of app.querySelectorAll('[data-action]'))if(links[el.dataset.action])el.dataset.nav=links[el.dataset.action];
+ const mark=(selector,target,dir)=>{const el=$(selector);if(el){el.dataset.drag=target;el.dataset.direction=dir;}};
+ if(id==='home')mark('[data-bill="lunch"] .bill-face','row-open','LEFT');
+ if(id==='row-open')mark('[data-bill="lunch"] .bill-face','home','RIGHT');
+ if(id==='calendar'||id==='calendar-prev')mark('.period',id==='calendar'?'calendar-prev':'calendar',id==='calendar'?'RIGHT':'LEFT');
+ if(id==='report'||id==='report-prev')mark('.period',id==='report'?'report-prev':'report',id==='report'?'RIGHT':'LEFT');
+ if(id.startsWith('entry')||id==='form-error')mark('.handle',id==='entry-expanded'?'entry':'entry-expanded',id==='entry-expanded'?'BOTTOM':'TOP');
+ if(id==='newgoal')$('[data-form] button.primary').dataset.nav='goal-newborn';
+ if(id==='deposit')$('[data-form] button.primary').dataset.nav='fulfilled';
+ if(id==='goalitem'){const action=$('[data-action="nav:deposit:travel"]');if(action)action.dataset.nav='deposit';}
+}
 window.__UI_CAPTURE__={
-  reset:async()=>{openModal(false);subHistory=[];subs.forEach(s=>s.classList.remove('on'));goTab('home');},
-  states:[
-    {id:'home',label:'账单首页'},
-    {id:'modal',label:'记一笔弹层',go:async()=>openModal(true)},
-    {id:'tab-budget',label:'预算页',go:async()=>goTab('budget')},
-    {id:'tab-goal',label:'攒钱页',go:async()=>goTab('goal')},
-    {id:'tab-planet',label:'省钱星球',go:async()=>goTab('planet')},
-    {id:'detail-bill',label:'账单详情',go:async()=>openSub('sub-bill')},
-    {id:'stat-month',label:'月度统计',go:async()=>openSub('sub-stat')},
-    {id:'budget-cat',label:'分类预算详情',go:async()=>openSub('sub-budget-cat')},
-    {id:'goal-new',label:'新建攒钱目标',go:async()=>openSub('sub-goal-new')},
-    {id:'goal-detail',label:'目标详情',go:async()=>openSub('sub-goal-detail')},
-    {id:'guide-detail',label:'攻略详情',go:async()=>openSub('sub-guide')},
-    {id:'messages',label:'消息中心',go:async()=>openSub('sub-messages')},
-    {id:'profile',label:'我的',go:async()=>openSub('sub-profile')},
-    {id:'settings',label:'设置',go:async()=>openSub('sub-settings')},
-    {id:'result-done',label:'记账成功',go:async()=>openSub('sub-result')}
-  ]};
-</script>
-</body>
-</html>
+ reset(){capture=true;data=seed();entry=null;trail=[];tab='home';month=currentMonth;day=today;active='home';context='';opened='';query='';filter='all';categoryFilter='';result=null;render();},
+ states:[...intros,...tabs,'entry','bill','result','search','calendar','report','limits','category','newgoal','goalitem','deposit','fulfilled','guides','guide','favorites','challenges','challenge','house','achievements','wardrobe','identity','accounts','settings','backup',...Object.keys(extras)].map(id=>({id,label:extras[id]?.[0]??titles[id],go(){
+  const extra=extras[id],base=extra?.[1]??id;
+  if(base==='entry'){if(extra)extra[2]();else openEntry();wireCapture(id);return;}
+  if(id==='fulfilled')data.goals[0].deposits.push({id:'complete',cents:190000,date:today});
+  if(id==='favorites')data.favorites=['canteen'];
+  active=base;context=previewArgs[base]??'';extra?.[2]();render();wireCapture(id);
+ }}))
+};
+render();
+</script></body></html>
