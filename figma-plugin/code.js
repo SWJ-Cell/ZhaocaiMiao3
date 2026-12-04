@@ -165,6 +165,11 @@ async function buildScreen(page,state,variables,buttons){
   place(node,x-(parentInfo?.x??0)+offsetX,y-(parentInfo?.y??0)+offsetY);
   created[i]={node,x,y};
  }
+ for(const [i,s] of state.nodes.entries()){
+  if(s.t==='box'&&s.o==='VERTICAL'&&s.y>s.b[3]+1){
+   const spacer=figma.createRectangle();created[i].node.appendChild(spacer);spacer.name='底部滚动留白';spacer.resize(1,1);spacer.fills=[fill('00000001')];place(spacer,0,s.y-1);
+  }
+ }
  return screen;
 }
 function lowBlock(parent,name,w,h,background){
