@@ -28,3 +28,24 @@
 .reference35 .ref35-dressing .p33-mirror .s33-costume{width:190px;height:230px;max-width:90%;margin-top:10px}
 .reference35 .p33-fit-card .s33-costume{width:95px;height:94px}
 .reference35 .p33-roomcat .s33-costume{width:100%;height:auto;aspect-ratio:1}
+
+.reference35 .p33-cover{box-sizing:border-box;min-height:100%;padding:clamp(24px,8svh,76px) 21px max(25px,env(safe-area-inset-bottom));display:grid;grid-template-rows:auto minmax(0,1fr) auto;align-items:center;justify-items:center;gap:2px;background:#fff9ef;color:#321845}
+.p33-cover-brand{text-align:center;position:relative;z-index:1}
+.intro .p33-cover-brand h1{font-size:clamp(49px,13.5vw,72px);font-weight:900;letter-spacing:.06em;line-height:1.1}
+.p33-cover-lockup{display:flex;align-items:center;gap:10px;justify-content:center}
+.p33-cover-lockup i{display:block;width:20px;height:24px;position:relative}
+.p33-cover-lockup i:before,.p33-cover-lockup i:after{content:'';position:absolute;background:#f5bd44;border-radius:999px;width:15px;height:4px;left:2px;top:5px;transform:rotate(26deg)}
+.p33-cover-lockup i:after{width:11px;top:16px;transform:rotate(-9deg)}
+.p33-cover-lockup i:last-child{transform:scaleX(-1)}
+.p33-cover-brand p{margin-top:9px;font-weight:650;color:#6e4d82;font-size:14px;letter-spacing:.07em}
+.p33-cover-art{width:min(100%,360px);height:min(48svh,424px);aspect-ratio:360/424;position:relative;margin:8px 0 0}
+.p33-cover-scene{display:block;width:100%;height:100%}
+.p33-cover-cat{position:absolute;left:20%;top:23%;width:60%;height:60%;overflow:hidden;transform-origin:50% 90%;animation:zcm-idle-breath 5.7s ease-in-out infinite}
+.p33-cover .p33-floatcoin{right:9%;top:44%;z-index:2;width:13%}
+.p33-cover .p33-floatcoin svg{display:block;width:100%;height:auto}
+.p33-cover .p33-spark.a{top:29%;left:13%;width:8%}
+.p33-cover .p33-spark svg{display:block;width:100%;height:auto}
+.p33-cover-entry{display:grid;width:min(100%,306px);gap:8px;padding-bottom:6px;margin-top:-22px;position:relative;z-index:2}
+.reference35 .p33-cover-entry .p33-cta{min-height:56px;border:1.5px solid #ad7927;background:#ffdf63;box-shadow:0 4px #e8bd53;text-align:center;color:#321845;font-size:17px}
+.reference35 .p33-cover-entry .p33-text{font-size:13px;min-height:44px;justify-self:center;color:#785c84}
+@media(max-height:690px){.reference35 .p33-cover{padding-top:25px}.p33-cover-entry{margin-top:-12px}}

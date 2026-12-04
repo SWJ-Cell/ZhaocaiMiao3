@@ -56,10 +56,20 @@ function chapter33(i,title,hint,scene,foot=''){
  <div class="p33-storyfoot">${nav('‹ 上一步',i===0?'splash':destinations33[i-1],'p33-soft')}${foot||nav('继续 ›',destinations33[i+1],'p33-cta')}</div></div>`;
 }
 const title33={splash:'招财喵 · 品牌启动',guide1:'01 · 与圆团相遇',guide2:'02 · 体验记账',guide3:'03 · 投一枚金币',guide4:'04 · 试穿',guide5:'05 · 选择小屋',guide6:'06 · 带圆团出发',home:'账单',wardrobe:'衣帽间',house:'猫咪小屋',profile:'我的'};
+const coverMascotUrl33=URL.createObjectURL(new Blob([
+ Uint8Array.from(atob(art33.coverMascot),c=>c.charCodeAt(0))
+],{type:'image/webp'}));
 function storefront33(){
- return `<div class="p33-splash"><div class="p33-splashbrand"><small>为生活攒一点喜欢</small><h1>招财喵</h1></div>
- <div class="p33-launchart"><div class="p33-track"></div><span class="p33-spark a">${sparkle33}</span><span class="p33-spark b">${sparkle33}</span><span class="p33-floatcoin">${coin33}</span>${cat33('lantern')}<span class="p33-spark c">${sparkle33}</span></div>
- <div class="p33-launchstart">${nav('拆开喵星来信','guide1','p33-cta')}${nav('跳过引导','setup','p33-text')}</div></div>`;
+ return `<div class="p33-splash p33-cover">
+ <header class="p33-cover-brand"><div class="p33-cover-lockup"><i aria-hidden="true"></i><h1>招财喵</h1><i aria-hidden="true"></i></div><p>大学生的记账与攒钱手账</p></header>
+ <div class="p33-cover-art" aria-hidden="true">
+  ${art33.coverScene.replace('<svg ','<svg class="p33-cover-scene" ')}
+  <svg class="p33-cover-cat" viewBox="70 26 273 295" width="273" height="295"><image href="${coverMascotUrl33}" width="1536" height="1024"/></svg>
+  <span class="p33-floatcoin">${coin33}</span>
+  <span class="p33-spark a">${sparkle33}</span>
+ </div>
+ <div class="p33-cover-entry">${nav('拆开喵星来信','guide1','p33-cta')}${nav('跳过引导','setup','p33-text')}</div>
+ </div>`;
 }
 screens.splash=storefront33;
 screens.guide1=()=>chapter33(0,'窗台来了一只猫','点一下圆团，它会向你打招呼。',
