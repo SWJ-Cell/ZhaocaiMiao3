@@ -2,6 +2,8 @@
 
 共 62 张 402 × 874 的实际 HTML 状态截图。以下为此次视觉验收用的截图。
 
+[下载统一演示 ZIP](../../deliver/ZhaocaiMiao-3.3-review.zip)。解压后打开其中的 HTML，可试玩并翻阅全部页面。
+
 ![核心流程](overview.jpg)
 
 ## 启动与引导
