@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-source = (ROOT / "app/index.html").read_text(encoding="utf-8")
+source = (ROOT / "app/index-30.html").read_text(encoding="utf-8")
 template = (ROOT / "ui.template.html").read_text(encoding="utf-8")
 payload = json.dumps(source, ensure_ascii=False).replace("</", "<\\/")
 output = template.replace("__HTML_SRC__", payload)
