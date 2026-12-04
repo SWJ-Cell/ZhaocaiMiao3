@@ -25,3 +25,74 @@
 .j34-page-out.is-above{z-index:4}
 .j34-page-transition>main{position:relative;z-index:2;background-color:inherit}
 .j34-page-transition>.nav{position:relative;z-index:5}
+
+/* Idle illustration only. These tracks never move labels or tap targets. */
+#app .ref35-balance>.s33-art,
+#app .ref35-calendar-top>.s33-art,
+#app .p33-passport>.s33-art{
+ transform-origin:50% 84%;
+ animation:zcm-idle-breath 5.4s ease-in-out infinite;
+}
+#app .p33-roomcat>.s33-art{transform-origin:50% 89%;animation:zcm-idle-breath 6.2s -1.2s ease-in-out infinite}
+#app .p33-mirror>.s33-art,
+#app .p33-fitting-stage>.s33-art,
+#app .p33-pet>.s33-art{
+ transform-origin:50% 87%;
+ animation:zcm-idle-breath 5.8s -.7s ease-in-out infinite;
+}
+#app .s33-art .zcm-eyes{transform-box:fill-box;transform-origin:center;animation:zcm-blink 7s -1s ease-in-out infinite}
+#app .s33-art .zcm-tail{transform-box:fill-box;transform-origin:13% 80%;animation:zcm-tail-sway 5.7s -.8s ease-in-out infinite}
+#app .p33-floatcoin>svg{animation:zcm-coin-float 4.8s -.6s ease-in-out infinite}
+#app :is(.p33-spark,.ref35-balance-star,.ref35-mirror-star)>svg{
+ transform-origin:center;
+ animation:zcm-twinkle 5.8s ease-in-out infinite;
+}
+#app .p33-spark.b>svg{animation-delay:-2.1s}
+#app .p33-spark.c>svg{animation-delay:-3.4s}
+#app .ref35-mirror-star>svg{animation-delay:-1.9s}
+#app .p33-room.lit .p33-lamp::after{
+ content:"";
+ position:absolute;
+ inset:-13px;
+ pointer-events:none;
+ border-radius:50%;
+ background:radial-gradient(circle,#ffe57861 8%,#ffdb681f 48%,transparent 72%);
+ animation:zcm-lamp-glow 5s ease-in-out infinite;
+}
+
+@keyframes zcm-idle-breath{
+ 0%,100%{translate:0 0;scale:1}
+ 46%{translate:0 -3px;scale:1.014 1.027}
+ 69%{translate:0 -2px;scale:1.009 1.016}
+}
+@keyframes zcm-blink{
+ 0%,36%,41%,78%,83%,100%{scale:1 1}
+ 38.5%,80.5%{scale:1 .08}
+}
+@keyframes zcm-tail-sway{
+ 0%,100%{rotate:0deg}
+ 29%{rotate:-6deg}
+ 58%{rotate:5deg}
+ 79%{rotate:-2deg}
+}
+@keyframes zcm-coin-float{
+ 0%,100%{translate:0 0;rotate:-4deg}
+ 45%{translate:0 -9px;rotate:7deg}
+}
+@keyframes zcm-twinkle{
+ 0%,100%{scale:.87;opacity:.55}
+ 44%{scale:1.12;opacity:1}
+ 68%{scale:.98;opacity:.78}
+}
+@keyframes zcm-lamp-glow{
+ 0%,100%{scale:.93;opacity:.52}
+ 52%{scale:1.23;opacity:.92}
+}
+
+#app[data-ambient-paused] *,
+#app[data-ambient-paused] *::after,
+#app:has(>.modal-wrap) .ref35-balance>.s33-art{animation-play-state:paused!important}
+#app.p33-reduced .p33-room.lit .p33-lamp::after{animation:none}
+@media(prefers-reduced-motion:reduce){
+ #app .p33-room.lit .p33-lamp::after{animation:none}
+}

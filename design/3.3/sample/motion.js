@@ -369,4 +369,10 @@ only=action=>{
  ],{duration:420,easing:motionEase34});
 };
 
+function pauseAmbient34(){
+ app.toggleAttribute('data-ambient-paused',document.hidden);
+}
+document.addEventListener('visibilitychange',pauseAmbient34);
+pauseAmbient34();
+
 render();
