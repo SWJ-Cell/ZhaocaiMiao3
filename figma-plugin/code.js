@@ -124,16 +124,16 @@ function getBox(parent,s,variables){
  saveNav(n,s.nav);
  return n;
 }
-async function buildScreen(page,state,variables,buttons){
+async function buildScreen(page,state,variables,buttons,assets={},sampleSection=null){
  const main=PRIMARY.indexOf(state.id);
- const section=sectionAt(page,main>=0?2:3);
+ const section=sampleSection??sectionAt(page,main>=0?2:3);
  if(!section.children.length){place(section,0,main>=0?510:2460);section.resizeWithoutConstraints(2860,main>=0?1910:6680);}
- const index=main>=0?main:state.index-PRIMARY.length;
+ const index=sampleSection?state.index:main>=0?main:state.index-PRIMARY.length;
  const existing=section.children.find(n=>n.getSharedPluginData('zhaocaimiao3','screen')===state.id);
  if(existing)return existing;
  const empty=section.children.find(n=>n.type==='FRAME'&&n.name===state.label&&!n.children.length);
  const screen=empty??frame(section,state.label,WIDTH,HEIGHT,'fbf1dc',variables);
- screen.setSharedPluginData('zhaocaimiao3','screen',state.id);place(screen,34+(index%6)*464,58+Math.floor(index/6)*932);screen.clipsContent=true;
+ screen.setSharedPluginData('zhaocaimiao3','screen',state.id);place(screen,34+(index%(sampleSection?8:6))*464,58+Math.floor(index/(sampleSection?8:6))*932);screen.clipsContent=true;
  const created=[];
  for(const [i,s] of state.nodes.entries()){
   const parentInfo=created[s.p],parent=parentInfo?.node??screen;
@@ -150,7 +150,11 @@ async function buildScreen(page,state,variables,buttons){
    if(property)node.setProperties({[property]:s.v});
    const text=node.children.find(n=>n.type==='TEXT');
    if(text){text.fontName=await font(s.w);text.fontSize=s.s;if(s.fg)text.fills=[fill(s.fg,variables)];}
-   node.resize(Math.max(1,w),Math.max(1,h));node.name=s.v||'按钮';saveNav(node,s.n);
+   node.resize(Math.max(1,w),Math.max(1,h));node.name=s.v||'按钮';
+   node.fills=s.c?[fill(s.c,variables)]:[];node.strokes=s.st?[fill(s.st)]:[];node.cornerRadius=s.r;saveNav(node,s.n);
+  }else if(s.t==='asset'){
+   node=figma.createRectangle();parent.appendChild(node);node.resize(Math.max(1,w),Math.max(1,h));
+   node.name=s.n;node.setSharedPluginData('zhaocai32sample','asset',s.asset);node.fills=assets[s.asset]?[{type:'IMAGE',scaleMode:'FIT',imageHash:assets[s.asset]}]:[];
   }else if(s.t==='svg'){
    node=makeSvg(parent,s.v,w,h);node.name=s.n;offsetX=(w-node.width)/2;offsetY=(h-node.height)/2;
   }else if(s.t==='text'){
@@ -284,27 +288,55 @@ async function wire(page){
  if(lookup.splash&&low.splash)page.flowStartingPoints=[{nodeId:lookup.splash.id,name:'高保真 · 首次使用'},{nodeId:lookup.home.id,name:'高保真 · 日常记账'},{nodeId:low.splash.id,name:'低保真 · 主流程'},...['budget-risk','home-empty','favorite-empty','form-error'].filter(id=>lookup[id]).map(id=>({nodeId:lookup[id].id,name:'状态演示 · '+lookup[id].name}))];
  return {high:Object.keys(lookup).length,low:Object.keys(low).length,clicks,drags,missing,failures};
 }
-async function buildBatch(states){
- const page=figma.currentPage,variables=await getVariables();
- await buildStyle(page,variables,states.flatMap(s=>s.nodes).find(s=>s.t==='svg'&&s.n.includes('黑猫'))?.v);
- const buttons=await buildComponents(page,variables),created=[];
- for(const state of states){
-  const n=await buildScreen(page,state,variables,buttons);
-  created.push({id:n.id,name:n.name,key:state.id,count:n.findAll().length});
+function decodeAssets(images){
+ const assets={};
+ const table='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+ for(const [id,encoded] of Object.entries(images)){
+  const bytes=[];let bits=0,chunk=0;
+  for(const ch of encoded){const value=table.indexOf(ch);if(value<0)continue;bits+=6;chunk=(chunk<<6)|value;if(bits>=8){bits-=8;bytes.push((chunk>>bits)&255);}}
+  try{assets[id]=figma.createImage(new Uint8Array(bytes)).hash;}catch{}
  }
- return created;
+ return assets;
+}
+
+async function installVisualSample(states,images){
+ const page=figma.currentPage,assets=decodeAssets(images);
+ const required=new Set(states.flatMap(s=>s.nodes.filter(n=>n.t==='asset').map(n=>n.asset)));
+ if([...required].some(id=>!assets[id]))throw Error('插画导入失败，请检查离线安装包');
+ const variables=await getVariables(),buttons=await buildComponents(page,variables);
+ const section=figma.createSection();section.name='3.2 · 视觉样板 · 离线导入';
+ const right=Math.max(0,...page.children.filter(n=>n.id!==section.id).map(n=>n.x+n.width));
+ place(section,right+96,0);section.resizeWithoutConstraints(3820,2300);
+ const screens={};
+ for(const [index,state] of states.entries())screens[state.id]=await buildScreen(page,{...state,index},variables,buttons,assets,section);
+ const photos={berry:'草莓烘焙师',matcha:'抹茶园丁',sailor:'海盐水手',taro:'芋紫观星员',peach:'蜜桃滑轮手',fortune:'朱红鼓手'};
+ for(const [index,[id,name]] of Object.entries(photos).entries()){
+  const c=figma.createComponent();section.appendChild(c);c.resize(206,240);c.name='黑猫装扮 / '+name;c.fills=[fill('fff7ed')];
+  c.layoutMode='VERTICAL';c.counterAxisAlignItems='CENTER';c.itemSpacing=6;c.paddingTop=6;place(c,34+220*index,1950);
+  const image=figma.createRectangle();c.appendChild(image);image.name='插画';image.resize(184,196);
+  image.fills=[{type:'IMAGE',scaleMode:'FIT',imageHash:assets[id]}];
+  await addText(c,name,15,750);
+ }
+ const original=Object.fromEntries(page.children.filter(n=>n.type==='SECTION'&&n.id!==section.id).flatMap(n=>n.children).filter(n=>n.type==='FRAME'&&n.getSharedPluginData('zhaocaimiao3','screen')).map(n=>[n.getSharedPluginData('zhaocaimiao3','screen'),n]));
+ let links=0;
+ for(const [id,screen] of Object.entries(screens))for(const node of screen.findAll(n=>Boolean(n.getSharedPluginData('zhaocaimiao3','destination')))){
+  const dest=node.getSharedPluginData('zhaocaimiao3','destination'),target=screens[dest]??original[dest];
+  if(dest!=='BACK'&&(!target||target.id===screen.id))continue;
+  const animated=['story-pet','story-receipt','story-sailor','wardrobe-taro','house-lit'].includes(dest);
+  const action=dest==='BACK'?{type:'BACK'}:{type:'NODE',destinationId:target.id,navigation:'NAVIGATE',transition:animated?{type:'SMART_ANIMATE',duration:.34,easing:{type:'EASE_OUT'}}:null,preserveScrollPosition:false};
+  await node.setReactionsAsync([{trigger:{type:'ON_CLICK'},actions:[action]}]);links++;
+ }
+ if(screens.splash)page.flowStartingPoints=[...page.flowStartingPoints,{nodeId:screens.splash.id,name:'3.2 样板 · 离线体验'}];
+ return {section,links};
 }
 if(typeof __html__!=='undefined'){
  figma.showUI(__html__,{width:360,height:140});
  figma.ui.onmessage=async msg=>{
   if(msg.type!=='build')return;
   try{
-   await buildBatch(msg.states.map((s,index)=>({...s,index})));
-   await buildLowFi(figma.currentPage);
-   await componentizeTabs(figma.currentPage);
-   const result=await wire(figma.currentPage);
-   figma.viewport.scrollAndZoomIntoView([sectionAt(figma.currentPage,2)]);
-   figma.ui.postMessage({text:`生成完成：${result.high} 个高保真、${result.low} 个线框、${result.clicks} 条点击和 ${result.drags} 条拖动。`+(result.missing.length?'\n缺少连线目标：'+result.missing.join('、'):'')+(result.failures.length?'\n未连线：'+result.failures.map(f=>f[0]+' · '+f[1]).join('、'):'')});
+   const result=await installVisualSample(msg.states,msg.images??{});
+   figma.viewport.scrollAndZoomIntoView([result.section]);
+   figma.ui.postMessage({text:`生成完成：${msg.states.length} 个样板画板与 ${result.links} 条点击连线。`});
   }catch(e){figma.ui.postMessage({text:'生成中断：'+e.message});}
  };
 }

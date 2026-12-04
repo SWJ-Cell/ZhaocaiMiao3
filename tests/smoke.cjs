@@ -50,7 +50,7 @@ const baseUrl=process.env.ZCM_URL || 'http://localhost:3000/app/';
  await button('nav:challenge:daily');await click('加入挑战');await click('领取奖励');assert.equal((await store()).coins,0);
  await click('去账单');await click('＋ 记一笔');await field('value','8');await click('保存账单');await click('返回账单');
  await button('nav:planet');await button('nav:challenge:daily');await click('领取奖励');assert.equal((await store()).coins,20);
- await button('nav:house');await button('nav:wardrobe');await button('outfit:sprout');assert.equal((await store()).outfit,'classic');
+ await button('nav:house');await button('nav:wardrobe');await button('sample32:try:fortune');await click('解锁 · 40 元宝');assert.equal((await store()).look32?.unlocked?.includes('fortune')??false,false);
  await button('back');await button('back');await button('back');assert.equal(await screen(),'planet');
  await button('nav:guide:canteen');await click('收藏攻略');assert.deepEqual((await store()).favorites,['canteen']);
  await button('nav:favorites');assert.equal(await page.locator('article').count(),1);

@@ -19,6 +19,12 @@ function dumpFrame(app) {
   const tag=el.tagName.toLowerCase(),b=box(r),c=color(style.backgroundColor),radius=parseFloat(style.borderTopLeftRadius),name=el.classList[0]||tag;
   const overflow=el.matches('main,.rail,.modal form')?'scroll':el.matches('.bill,.hero,.modal')?'clip':'';
   const nav=el.dataset.nav, drag=el.dataset.drag, dir=el.dataset.direction, border=style.borderTopWidth!=='0px'?color(style.borderTopColor):null;
+  if(tag==='img'&&el.dataset.asset&&el.naturalWidth>0){
+   const factor=Math.min(r.width/el.naturalWidth,r.height/el.naturalHeight);
+   const width=el.naturalWidth*factor,height=el.naturalHeight*factor;
+   items.push({t:'asset',p:parent,b:[b[0]+(r.width-width)/2,b[1]+(r.height-height)/2,width,height],asset:el.dataset.asset,n:el.alt||'装扮插画'});
+   return;
+  }
   if(tag==='svg'){
    items.push({t:'svg',p:parent,b,v:el.outerHTML.replace(/currentColor/g,style.color),n:el.classList.contains('art')?'插画 · 标准黑猫':'导航图标'});
    return;
@@ -26,7 +32,7 @@ function dumpFrame(app) {
   if(tag==='button'&&el.childElementCount===0){
    items.push({t:'button',p:parent,b,c,r:radius,v:el.textContent.trim(),s:parseFloat(style.fontSize),w:Number(style.fontWeight),fg:color(style.color),n:nav,st:border,k:name,drag,dir});return;
   }
-  if(overflow||c||border||nav||drag||el.matches('header,nav,.modal-wrap,.period')){
+  if(overflow||c||border||nav||drag||tag==='button'||el.matches('header,nav,.modal-wrap,.period')){
    const p=items.length;
    items.push({t:'box',p:parent,b,c,r:radius,st:border,n:name,nav,drag,dir,o:overflow==='scroll'?(el.matches('.rail')?'HORIZONTAL':'VERTICAL'):overflow,x:Math.max(r.width,el.scrollWidth),y:Math.max(r.height,el.scrollHeight)});
    parent=p;
@@ -45,13 +51,22 @@ function dumpFrame(app) {
  }
  walk(app,-1);return items;
 }
-window.captureApp=async function(doc){
+window.captureApp=async function(doc, sample=false){
  const app=doc.getElementById('app'),capture=doc.defaultView.__UI_CAPTURE__,states=[];
- for(const st of capture.states){
-  capture.reset();st.go();await new Promise(resolve=>doc.defaultView.requestAnimationFrame(()=>resolve()));
+ const images={};
+ for(const st of sample?capture.sample:capture.states){
+  capture.reset();st.go();
+  await Promise.all(Array.from(doc.images,img=>img.decode().catch(()=>undefined)));
+  for(const img of doc.images){
+   if(!img.dataset.asset||!img.naturalWidth||images[img.dataset.asset]||!img.src.startsWith('data:'))continue;
+   const canvas=doc.createElement('canvas');canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
+   canvas.getContext('2d').drawImage(img,0,0);
+   images[img.dataset.asset]=canvas.toDataURL('image/png').split(',')[1];
+  }
+  await new Promise(resolve=>doc.defaultView.requestAnimationFrame(()=>resolve()));
   states.push({id:st.id,label:st.label,nodes:dumpFrame(app)});
  }
- return states;
+ window.sampleImages=images;return states;
 };
 (async()=>{
  try{
@@ -61,9 +76,10 @@ window.captureApp=async function(doc){
   document.body.append(iframe);
   const doc=iframe.contentDocument;
   doc.open();doc.write(HTML_SRC.replace('</head>','<style>*{animation:none!important;transition:none!important}</style></head>'));doc.close();
+  await new Promise(resolve=>iframe.addEventListener('load',resolve,{once:true}));
   await doc.fonts.ready;
-  const states=await window.captureApp(doc);
-  parent.postMessage({pluginMessage:{type:'build',states}},'*');
+  const states=await window.captureApp(doc,true);
+  parent.postMessage({pluginMessage:{type:'build',states,images:window.sampleImages}},'*');
   document.getElementById('log').textContent='正在生成 '+states.length+' 个原生画板…';
  }catch(e){document.getElementById('log').textContent=String(e);}
 })();

@@ -1,9 +1,10 @@
 """嵌入唯一原型真源，生成可离线运行的 Figma 插件窗口。"""
 import json
+from inline_app import inline_app
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-source = (ROOT / "app/index.html").read_text(encoding="utf-8")
+source = inline_app()
 template = (ROOT / "ui.template.html").read_text(encoding="utf-8")
 payload = json.dumps(source, ensure_ascii=False).replace("</", "<\\/")
 output = template.replace("__HTML_SRC__", payload)

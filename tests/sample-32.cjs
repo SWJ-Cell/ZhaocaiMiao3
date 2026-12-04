@@ -1,0 +1,58 @@
+const {chromium}=require(process.env.PW||'playwright');
+const assert=require('node:assert/strict');
+
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox']});
+ try{
+  const page=await browser.newPage({viewport:{width:402,height:874},reducedMotion:'reduce'});
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  const button=name=>page.getByRole('button',{name,exact:true}).first().click();
+  const action=id=>page.locator('[data-action="'+id+'"]').first().click();
+  const state=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('zhaocaimiao.3.v1')));
+  const screen=()=>page.locator('#app').getAttribute('data-screen');
+  await page.goto(process.env.ZCM_URL||'http://localhost:3000/app/');
+  assert.equal(await screen(),'splash');
+  await button('拆开喵星来信');
+  await button('摸摸小猫');
+  await page.getByRole('button',{name:'小猫蹭了蹭你的手'}).waitFor();
+  await page.mouse.move(342,300);await page.mouse.down();
+  await page.mouse.move(65,301,{steps:11});await page.mouse.up();
+  assert.equal(await screen(),'guide2');
+  await button('记一笔 · ¥6.50');
+  await page.getByRole('button',{name:/体验账单已记好/}).waitFor();
+  await button('下一步');
+  await button('海盐水手');
+  await button('抹茶植物房');
+  await button('带小猫回家');
+  assert.equal((await state()).look32.wear,'sailor');
+  assert.equal((await state()).look32.room,'garden');
+  await button('使用示例，稍后设置');
+  assert.equal(await screen(),'home');
+  assert.equal((await state()).bills.some(b=>b.cents===650),false);
+  await button('＋ 记一笔');
+  await page.locator('input[name=value]').fill('12.25');
+  await page.locator('input[name=memo]').fill('样板测试');
+  await button('保存账单');assert.equal(await screen(),'result');
+  assert.equal((await state()).bills.some(b=>b.memo==='样板测试'&&b.cents===1225),true);
+  await button('返回账单');await action('nav:profile');await button('衣帽间');
+  assert.equal(await page.locator('.lookcard32 img').count(),6);
+  assert.equal(await page.locator('.lookcard32 img').evaluateAll(imgs=>new Set(imgs.map(i=>i.src)).size),6);
+  await action('sample32:try:taro');await button('收藏');
+  assert.deepEqual((await state()).look32.faves,['taro']);
+  await button('只看收藏');assert.equal(await page.locator('.lookcard32').count(),1);
+  await button('查看全部');
+  await button('解锁 · 20 元宝');assert.equal((await state()).look32.unlocked.includes('taro'),false);
+  await page.evaluate(()=>{const k='zhaocaimiao.3.v1',d=JSON.parse(localStorage.getItem(k));d.coins=30;localStorage.setItem(k,JSON.stringify(d));});
+  await page.reload();await action('nav:profile');await button('衣帽间');await action('sample32:try:taro');
+  await button('解锁 · 20 元宝');assert.equal((await state()).coins,10);
+  await button('叶片挂件');await button('保存穿搭');
+  assert.equal((await state()).look32.charm,'matcha');assert.equal((await state()).look32.wear,'taro');
+  await button('去小屋');await button('海盐观星屋');await button('互动 · 星星灯');
+  assert.equal((await state()).look32.lights.moon,true);
+  await page.reload();await action('nav:profile');await button('猫咪小屋');
+  await page.getByText('星星灯亮起了',{exact:true}).waitFor();
+  assert.equal(await page.locator('.roomstage32.lit32').count(),1);
+  assert.deepEqual(errors,[]);
+  console.log('通过：启动、引导横滑、模拟记账隔离、六套素材、真实账单、试穿收藏、余额校验、配饰和小屋家具持久化');
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});
