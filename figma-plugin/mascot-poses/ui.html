@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<style>
+  body { font: 14px system-ui; padding: 16px; margin: 0; color: #30153f; }
+  button { margin-top: 12px; padding: 8px 14px; color: #30153f; background: #ffe36c; border: 0; border-radius: 9px; }
+</style>
+<label for="sheet">选择随插件提供的「角色图集.png」</label>
+<p><input id="sheet" type="file" accept="image/png"></p>
+<button id="replace" disabled>替换正式画板的角色</button>
+<p id="status" role="status"></p>
+<script>
+  const sheet = document.getElementById('sheet');
+  const replace = document.getElementById('replace');
+  const status = document.getElementById('status');
+  sheet.onchange = () => { replace.disabled = !sheet.files.length; };
+  replace.onclick = async () => {
+    replace.disabled = true;
+    status.textContent = '正准备角色素材…';
+    const bytes = new Uint8Array(await sheet.files[0].arrayBuffer());
+    parent.postMessage({ pluginMessage: { type: 'replace', bytes } }, '*');
+  };
+  window.onmessage = ({ data }) => {
+    if (!data?.pluginMessage) return;
+    status.textContent = data.pluginMessage.text;
+    replace.disabled = !sheet.files.length;
+  };
+</script>
+</html>
