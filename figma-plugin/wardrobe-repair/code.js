@@ -332,6 +332,55 @@ async function repairParentNavigation() {
   return { screens: matches.length, buttons: clicks, edges: drags, parent: parent.id };
 }
 
+async function syncPageTransitions() {
+  const ns='zhaocai33pages';
+  const section=await figma.getNodeByIdAsync('53:542');
+  if(section?.type!=='SECTION')throw Error('请在招财喵 3.3 原设计文件中运行。');
+  const frames=section.children.filter(node=>node.type==='FRAME');
+  const routes=new Map(frames.map(frame=>[frame.id,frame.getSharedPluginData(ns,'screen')]));
+  const tabs=['home','budget','goal','planet','profile'];
+  const details=new Set(['bill','search','calendar','budget','report','limits','category',
+    'newgoal','goalitem','guides','guide','challenges','challenge','favorites','growth',
+    'identity','accounts','settings','backup','review','themes','help','book-tools','split','templates',
+    'wardrobe','house']);
+  const step=key=>key==='splash'?0:Number(/^guide([1-6])(?:-|$)/.exec(key??'')?.[1]??-1);
+  const groups={tabs:0,story:0,return:0,detail:0};
+  for(const frame of frames){
+    const from=routes.get(frame.id);
+    if(!from)continue;
+    for(const node of frame.findAll(node=>'reactions' in node&&node.reactions.length>0)){
+      const changed=[];
+      const reactions=node.reactions.map(reaction=>{
+        if(reaction.trigger.type!=='ON_CLICK')return reaction;
+        const actions=(reaction.actions??[]).map(action=>{
+          if(action.type!=='NODE'||action.navigation!=='NAVIGATE')return action;
+          const to=routes.get(action.destinationId);
+          let key,direction;
+          if(node.parent?.name==='nav'&&tabs.includes(from)&&tabs.includes(to)&&from!==to){
+            key='tabs';direction=tabs.indexOf(to)>tabs.indexOf(from)?'LEFT':'RIGHT';
+          }else if(step(from)>=0&&step(to)>=0&&step(from)!==step(to)){
+            key='story';direction=step(to)>step(from)?'LEFT':'RIGHT';
+          }else if(node.name==='‹'&&from!==to){
+            key='return';direction='RIGHT';
+          }else if(details.has(to)&&from!==to&&node.name!=='p33-fit-card'&&node.name!=='p33-lamp'){
+            key='detail';direction='LEFT';
+          }
+          if(!key)return action;
+          changed.push(key);
+          const transition={type:'PUSH',direction,matchLayers:key==='tabs',
+            duration:key==='tabs'?.32:.36,easing:{type:'EASE_OUT'}};
+          return {...action,transition};
+        });
+        return {...reaction,actions};
+      });
+      if(!changed.length)continue;
+      await node.setReactionsAsync(reactions);
+      for(const key of changed)groups[key]++;
+    }
+  }
+  return groups;
+}
+
 async function syncPrototypeMotion() {
   const ns = 'zhaocai33pages';
   const section = await figma.getNodeByIdAsync('53:542');
@@ -377,8 +426,10 @@ figma.ui.onmessage=async message=>{
   if(!['replace','repair-parent','sync-motion'].includes(message.type))return;
   try {
     if(message.type==='sync-motion'){
-      const links=await syncPrototypeMotion();
-      figma.ui.postMessage({text:'已同步 '+links+' 条点击过渡。'});
+      await syncPrototypeMotion();
+      const pages=await syncPageTransitions();
+      const total=Object.values(pages).reduce((sum,count)=>sum+count,0);
+      figma.ui.postMessage({text:'已同步 '+total+' 条页面推入和返回过渡。'});
       return;
     }
     if(message.type==='repair-parent'){

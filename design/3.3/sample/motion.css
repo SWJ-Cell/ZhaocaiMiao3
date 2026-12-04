@@ -20,3 +20,8 @@
  .sample33 .p33-roomcat:hover .s33-art{filter:drop-shadow(0 4px 6px #b188b080)}
 }
 .sample33.reference35 .ref35-dressing .p33-mirror .j34-outgoing-look{width:190px;height:230px;max-width:90%;margin-top:10px}
+
+.j34-page-out{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.j34-page-out.is-above{z-index:4}
+.j34-page-transition>main{position:relative;z-index:2;background-color:inherit}
+.j34-page-transition>.nav{position:relative;z-index:5}

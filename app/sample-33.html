@@ -69,6 +69,11 @@
 }
 .sample33.reference35 .ref35-dressing .p33-mirror .j34-outgoing-look{width:190px;height:230px;max-width:90%;margin-top:10px}
 
+.j34-page-out{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.j34-page-out.is-above{z-index:4}
+.j34-page-transition>main{position:relative;z-index:2;background-color:inherit}
+.j34-page-transition>.nav{position:relative;z-index:5}
+
 .reference35{--ink:#30153f;--muted:#604673;--cream:#fffaf4;--paper:#fffdf9;--red:#6644a1;--line:#e6d9e7;background:#fffaf4}
 .reference35 .head{padding-inline:21px;background:var(--cream)}.reference35 .head h1{font-size:30px;font-weight:900;line-height:1.09;letter-spacing:-.65px}.reference35 .head h1 small{display:block;font-size:12px;letter-spacing:.2px;margin-top:4px;font-weight:550}.reference35 .head .back{background:#fff8fb;border-color:#ead9e9}.reference35 .head .ref35-screen-chip{font-size:22px;display:inline-flex;width:fit-content;flex:0 0 auto;padding:8px 14px;border-radius:999px;background:#e8d5f8}
 .reference35 main{padding-inline:19px;gap:14px}.reference35 main.intro{padding:0}
@@ -1053,23 +1058,42 @@ function move34(node,name,frames,options){
  return motion;
 }
 
-const transitionRender34=render;
-render=(keep=false)=>{
- const prior=app.dataset.screen;
- const direction=from;
- transitionRender34(keep);
- if(!motion34()||!prior||prior===active)return;
- const primary=tabs.indexOf(active),previousTab=tabs.indexOf(prior);
- const forward=primary>=0&&previousTab>=0?Math.sign(primary-previousTab):direction||1;
- if($('main').classList.contains('enter'))$('main').classList.remove('enter');
- const guide=intros.includes(active)&&intros.includes(prior);
- const content=[...$('main').children].slice(0,4);
- content.forEach((node,index)=>{
-  move34(node,'section-arrival',[
-   {opacity:.74,transform:`translate3d(${forward*(guide?19:14)}px,${guide?0:4}px,0)`},
-   {opacity:1,transform:'none'}
-  ],{duration:guide?330:275,delay:guide?index*26:index*18,easing:motionEase34,fill:'backwards'});
- });
+let exitStyles34;
+let pendingPage34=null;
+let activePage34=null;
+
+function snapshotPage34(){
+ const shell=app.cloneNode(false);
+ shell.classList.add('j34-exit-app');
+ const children=[...app.children].filter(node=>node.matches('.head,main,.nav'));
+ const scroll=children.flatMap(node=>[node,...node.querySelectorAll('.rail')])
+  .filter(node=>node.scrollTop||node.scrollLeft)
+  .map(node=>[node,node.scrollTop,node.scrollLeft]);
+ return {shell,children,scroll};
+}
+
+function pageStyles34(){
+ if(exitStyles34)return exitStyles34;
+ exitStyles34=new CSSStyleSheet();
+ const source=[...document.head.querySelectorAll('style')].map(node=>node.textContent).join('\n');
+ exitStyles34.replaceSync(source+'\n.j34-exit-app{height:100%!important;width:100%;max-width:none!important;margin:0!important}.j34-exit-app *{animation:none!important;transition:none!important}');
+ return exitStyles34;
+}
+
+function dismissPage34(){
+ if(pendingPage34){
+  cancelAnimationFrame(pendingPage34);
+  pendingPage34=null;
+ }
+ const transition=activePage34;
+ if(!transition)return;
+ activePage34=null;
+ for(const animation of transition.animations)animation?.cancel();
+ transition.host?.remove();
+ app.classList.remove('j34-page-transition');
+}
+
+function playTab34(primary,previousTab){
  if(primary>=0&&previousTab>=0){
   const selected=$(".nav [aria-current='page']");
   const highlight=document.createElement('span');
@@ -1084,13 +1108,72 @@ render=(keep=false)=>{
    {transform:'translateY(0) scale(.93)'},{transform:'translateY(-5px) scale(1.08)',offset:.47},{transform:'none'}
   ],{duration:330,easing:motionEase34});
  }
-};
-// Tap targets settle immediately when the next gesture begins.
-app.addEventListener('pointerdown',()=>{
- for(const animation of app.getAnimations?.({subtree:true})??[]){
-  if(['section-arrival','nav-indicator','nav-bounce'].includes(animation.id))animation.cancel();
+}
+
+function playPages34(snapshot,reverse,tabSwitch,guide,primary,previousTab){
+ if(!motion34())return;
+ const host=document.createElement('div');
+ host.className='j34-page-out'+(reverse&&!tabSwitch?' is-above':'');
+ host.inert=true;
+ host.setAttribute('aria-hidden','true');
+ const root=host.attachShadow({mode:'closed'});
+ root.adoptedStyleSheets=[pageStyles34()];
+ snapshot.shell.append(...snapshot.children);
+ if(tabSwitch)snapshot.shell.querySelector('.nav')?.style.setProperty('visibility','hidden');
+ root.append(snapshot.shell);
+ app.append(host);
+ for(const [node,y,x] of snapshot.scroll){node.scrollTop=y;node.scrollLeft=x;}
+ app.classList.add('j34-page-transition');
+ const duration=tabSwitch?320:guide?360:370;
+ const options={duration,easing:'cubic-bezier(.25,.68,.22,1)',fill:'both'};
+ const sign=reverse?-1:1;
+ const distance=tabSwitch?38:100;
+ const fromX=reverse&&!tabSwitch?-23:sign*distance;
+ const toX=reverse&&!tabSwitch?100:-sign*(tabSwitch?23:26);
+ const slide=(x,scale=1)=>`translate3d(${x}%,0,0) scale(${scale})`;
+ const animations=[
+  move34(host,'page-exit',[
+   {transform:slide(0),opacity:1},
+   {transform:slide(toX,reverse&&!tabSwitch?1:.98),opacity:reverse&&!tabSwitch?1:.72}
+  ],options)
+ ];
+ for(const surface of app.querySelectorAll(':scope > .head, :scope > main')){
+  animations.push(move34(surface,'page-enter',[
+   {transform:slide(fromX),opacity:tabSwitch?.55:1},
+   {transform:slide(0),opacity:1}
+  ],options));
  }
-},true);
+ const transition={host,animations};
+ activePage34=transition;
+ Promise.allSettled(animations.filter(Boolean).map(animation=>animation.finished)).then(()=>{
+  if(activePage34===transition)dismissPage34();
+ });
+ if(tabSwitch)playTab34(primary,previousTab);
+}
+
+const transitionRender34=render;
+render=(keep=false)=>{
+ const prior=app.dataset.screen;
+ const direction=from;
+ const primary=tabs.indexOf(active),previousTab=tabs.indexOf(prior);
+ const tabSwitch=primary>=0&&previousTab>=0;
+ const fromGuide=intros.indexOf(prior),toGuide=intros.indexOf(active);
+ const guide=fromGuide>=0&&toGuide>=0;
+ const changing=prior&&prior!==active;
+ const enabled=changing&&motion34()&&typeof globalThis.CSSStyleSheet?.prototype?.replaceSync==='function';
+ if(changing||activePage34)dismissPage34();
+ const snapshot=enabled?snapshotPage34():null;
+ transitionRender34(keep);
+ if(!snapshot)return;
+ $('main')?.classList.remove('enter');
+ const reverse=tabSwitch?primary<previousTab:guide?toGuide<fromGuide:direction<0;
+ pendingPage34=requestAnimationFrame(()=>{
+  pendingPage34=null;
+  playPages34(snapshot,reverse,tabSwitch,guide,primary,previousTab);
+ });
+};
+// Interrupt the presentation layer while leaving the destination interactive.
+app.addEventListener('pointerdown',dismissPage34,true);
 
 function mirrorChange34(previous){
  const mirror=$('.p33-mirror');
