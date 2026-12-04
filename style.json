@@ -1,0 +1,30 @@
+{
+  "query": "校园学生萌系陪伴扁平插画青春缤纷高饱和节日喜庆",
+  "signature": {
+    "ground": "saturated",
+    "typeVoice": "rounded-friendly",
+    "imageWorld": "illustration",
+    "layoutLogic": "grid",
+    "colorStrategy": "full-color",
+    "motionVoice": "parallax"
+  },
+  "why": {
+    "ground": "你指定的",
+    "typeVoice": "你指定的",
+    "imageWorld": "你指定的",
+    "layoutLogic": "你指定的",
+    "colorStrategy": "你指定的",
+    "motionVoice": "你指定的"
+  },
+  "open": [],
+  "divergence": {
+    "vsRecent": [
+      1,
+      1,
+      0,
+      0
+    ],
+    "min": 0,
+    "require": 3
+  }
+}

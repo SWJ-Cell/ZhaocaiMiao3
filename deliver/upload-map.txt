@@ -1,0 +1,6 @@
+{"uri":"https://aka.doubaocdn.com/s/PIbrUDkhlf","mimeType":"","text":"cat-hero.jpg","path":"C:\\Users\\施汪杰\\Doubao\\chats\\2026-11-30\\new-chat\\app\\assets\\cat-hero.jpg"}
+{"uri":"https://aka.doubaocdn.com/s/k5bC2VPp7h","mimeType":"","text":"goal-gadget.jpg","path":"C:\\Users\\施汪杰\\Doubao\\chats\\2026-11-30\\new-chat\\app\\assets\\goal-gadget.jpg"}
+{"uri":"https://aka.doubaocdn.com/s/71sUxV9Djf","mimeType":"","text":"goal-travel.jpg","path":"C:\\Users\\施汪杰\\Doubao\\chats\\2026-11-30\\new-chat\\app\\assets\\goal-travel.jpg"}
+{"uri":"https://aka.doubaocdn.com/s/BtB12cNM5j","mimeType":"","text":"guide-book.jpg","path":"C:\\Users\\施汪杰\\Doubao\\chats\\2026-11-30\\new-chat\\app\\assets\\guide-book.jpg"}
+{"uri":"https://aka.doubaocdn.com/s/5Y0apwZ1hh","mimeType":"","text":"guide-canteen.jpg","path":"C:\\Users\\施汪杰\\Doubao\\chats\\2026-11-30\\new-chat\\app\\assets\\guide-canteen.jpg"}
+{"uri":"https://aka.doubaocdn.com/s/nPO2T8TRv7","mimeType":"","text":"guide-shop.jpg","path":"C:\\Users\\施汪杰\\Doubao\\chats\\2026-11-30\\new-chat\\app\\assets\\guide-shop.jpg"}

@@ -1,0 +1,646 @@
+请根据以下**完整的 HTML 代码**创建一个网页应用：要这种风格 · 设计方案（产品界面）。
+技术类型 arch_type=jspage。
+
+**请直接使用提供的 HTML 代码，不要做任何修改、不要重写、不要精简、不要按你自己的理解重新设计。**
+这份 HTML 是已经定稿的设计，你的职责是把它原样上屏。
+图片链接已经全部替换成公网 URL，直接用即可。
+禁止新增任何交互、动效、组件或页面；禁止替换或补充图片；禁止调整配色、字号与间距。
+如果你认为某处可以改进，**不要改**，在总结里说明即可。
+
+完整 HTML 代码如下：
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#E2482E">
+<title>招财喵 · 记账省钱</title>
+<style>
+/* ══════════════════════════════════════════════════════════════
+   招财喵 · 大学生记账省钱 APP 原型
+   借的世界：一本「招财开运手账」，一只黑猫 IP 陪你聚财攒钱。
+   扁平矢量 + 高饱和撞色 + 圆润卡片；柔和滑动过渡，前后景分层。
+   ══════════════════════════════════════════════════════════════ */
+:root{
+  /* 四槽色板（从招财物料推导：红纸包、金元宝、米黄手账纸、褐墨） */
+  --canvas:#FBF1DC;        /* 手账米黄底 */
+  --surface:#FFFDF8;       /* 叠在纸上的白壳 */
+  --world:#E2482E;         /* 朱红：红包 / 印章 / 主色域 */
+  --world-deep:#B93220;
+  --accent:#F6B93B;        /* 元宝金：CTA 与一处高亮，面积小 */
+  --ink:#2E1B12;
+  --dim:rgba(46,27,18,.60);
+  --faint:rgba(46,27,18,.38);
+  --line:rgba(46,27,18,.10);
+
+  /* 模块分区色（world 之外的撞色分工，full-color） */
+  --c-blue:#6C6BD9;
+  --c-mint:#6FBF8F;
+  --c-gold:#F6B93B;
+  --c-pink:#F28AAE;
+  --c-cream:#FBE7B8;
+  --c-teal:#5BB8A6;
+
+  /* 圆角四角色 */
+  --r-shell:30px;
+  --r-card:20px;
+  --r-control:12px;
+  --r-pill:999px;
+
+  --ease:cubic-bezier(.22,.75,.3,1);
+  --tab:68px;
+
+  /* 取景框 / 台面 */
+  --frame:#FFF6E6;
+  --frame-2:#EBD9B6;
+  --stage-1:#F6E4C4;
+  --stage-2:#E9C99A;
+  --halo-1:var(--world);
+  --halo-2:var(--c-blue);
+  --halo-a:.26;
+  --stage-art:none;
+
+  --shadow-card:
+    0 1px 2px rgba(90,52,20,.06),
+    0 10px 24px -8px rgba(90,52,20,.14),
+    0 30px 56px -28px rgba(90,52,20,.20);
+  --shadow-soft:
+    0 2px 6px rgba(180,96,40,.10),
+    0 16px 34px -12px rgba(180,96,40,.18);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:var(--canvas);color:var(--ink);overflow:hidden;
+  font-family:"Nunito","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:24px}
+img,svg{display:block;max-width:100%}
+.ic{width:22px;height:22px;fill:currentColor}
+
+/* ── 台面与取景框 ── */
+.stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;
+  background:radial-gradient(130% 90% at 50% 8%,var(--stage-1),var(--stage-2) 74%)}
+.stage::before{content:"";position:absolute;inset:-18%;z-index:0;pointer-events:none;
+  opacity:var(--halo-a);filter:blur(90px);
+  background:radial-gradient(38% 30% at 22% 24%,var(--halo-1),transparent 70%),
+             radial-gradient(42% 34% at 78% 74%,var(--halo-2),transparent 70%)}
+.stage::after{content:"";position:absolute;inset:-12%;z-index:0;pointer-events:none;
+  background:var(--stage-art) center/cover no-repeat;filter:blur(46px) saturate(1.1);opacity:.5}
+#app{position:relative;z-index:1;width:100%;height:100%;overflow:hidden;background:var(--canvas)}
+@media(min-width:760px){
+  #app{width:390px;height:min(844px,86vh);border-radius:var(--r-shell);
+    box-shadow:0 0 0 11px var(--frame),0 0 0 13px var(--frame-2),0 44px 100px rgba(90,52,20,.34)}
+  .notch{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:112px;height:26px;
+    border-radius:15px;background:var(--frame-2);z-index:60}
+}
+@media(max-width:759px){.notch{display:none}.stage::before,.stage::after{display:none}}
+
+/* ── 状态栏 ── */
+.statusbar{position:absolute;top:0;left:0;right:0;z-index:55;height:44px;padding:0 22px;
+  display:flex;align-items:center;justify-content:space-between;pointer-events:none;
+  font-size:13px;font-weight:700}
+.sb-r{display:flex;align-items:center;gap:5px}
+.sb-r i{display:block;background:currentColor;border-radius:1px}
+.sb-r .sig{width:15px;height:10px;clip-path:polygon(0 72%,18% 72%,18% 100%,0 100%,0 72%,27% 46%,45% 46%,45% 100%,27% 100%,27% 46%,54% 22%,72% 22%,72% 100%,54% 100%,54% 22%,82% 0,100% 0,100% 100%,82% 100%)}
+.sb-r .wifi{width:14px;height:10px;clip-path:polygon(50% 100%,32% 74%,68% 74%,50% 100%,50% 66%,20% 40%,28% 30%,72% 30%,80% 40%,50% 66%,50% 24%,8% 12%,14% 2%,86% 2%,92% 12%)}
+.sb-r .bat{width:22px;height:11px;border-radius:3px;background:none;position:relative;box-shadow:inset 0 0 0 1px currentColor}
+.sb-r .bat::before{content:"";position:absolute;inset:2px;width:64%;background:currentColor;border-radius:1px}
+
+/* ── 顶部栏 ── */
+.topbar{position:absolute;top:0;left:0;right:0;z-index:50;
+  padding:calc(env(safe-area-inset-top) + 50px) 20px 12px;
+  display:flex;align-items:center;gap:12px}
+.avatar{width:38px;height:38px;border-radius:var(--r-pill);background:var(--c-cream);
+  display:flex;align-items:center;justify-content:center;color:var(--world);flex:0 0 auto}
+.topbar .spacer{margin-left:auto}
+.icon-btn{width:38px;height:38px;border-radius:var(--r-pill);display:flex;align-items:center;justify-content:center;
+  background:rgba(255,253,248,.18);color:#FFF6E6}
+
+/* ── 内容流 ── */
+#flow{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+  padding:calc(env(safe-area-inset-top) + 108px) 20px calc(var(--tab) + env(safe-area-inset-bottom) + 92px)}
+#flow::-webkit-scrollbar{display:none}
+.panel{position:relative}
+.panel.off{position:absolute;left:0;right:0;top:0;opacity:0;pointer-events:none}
+
+/* 面板进入：柔和滑入，不硬切 */
+@keyframes panelIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.panel.enter{animation:panelIn .38s var(--ease)}
+
+/* ── 通用卡片 ── */
+.card{background:var(--surface);border-radius:var(--r-card);overflow:hidden;
+  margin-bottom:14px;box-shadow:var(--shadow-card)}
+.pad{padding:18px}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;margin:4px 2px 12px}
+.sec-h h3{font-size:18px;font-weight:800;letter-spacing:.01em}
+.sec-h .more-link{font-size:13px;color:var(--dim);display:flex;align-items:center;gap:3px;font-weight:700;min-height:24px;padding:4px 6px}
+.sec-h .more-link .ic{width:15px;height:15px}
+
+/* ── 首页 hero（朱红色块 + 上浮白壳） ── */
+.hero-band{position:relative;margin:-108px -20px 0;padding:calc(env(safe-area-inset-top) + 64px) 20px 96px;
+  background:linear-gradient(168deg,var(--world) 0%,var(--world-deep) 100%);
+  border-radius:0 0 30px 30px;overflow:hidden;color:#FFF6E6}
+.hero-band .deco{position:absolute;opacity:.16;color:var(--accent)}
+.hero-band .deco.c1{top:70px;right:-14px;width:96px;height:96px}
+.hero-band .deco.c2{bottom:20px;left:-18px;width:70px;height:70px;opacity:.12}
+.hello{font-size:14px;opacity:.9}
+.hello b{display:block;font-size:24px;font-weight:800;margin-top:3px;color:#FFF6E6}
+.hero-cat{position:absolute;right:18px;bottom:18px;width:118px;height:118px;border-radius:28px;
+  overflow:hidden;box-shadow:var(--shadow-soft);border:3px solid rgba(255,246,230,.35)}
+.hero-cat img{width:100%;height:100%;object-fit:cover}
+
+/* 上浮白壳：叠在红块下缘 */
+.overview{position:relative;margin:-62px 0 16px;z-index:5}
+.overview .big{font-size:34px;font-weight:800;letter-spacing:-.01em}
+.overview .big .unit{font-size:16px;font-weight:700;margin-right:2px}
+.ov-row{display:flex;gap:10px;margin-top:14px}
+.ov-chip{flex:1;background:var(--canvas);border-radius:var(--r-control);padding:10px 12px}
+.ov-chip .lab{font-size:12px;color:var(--dim);font-weight:700}
+.ov-chip .val{font-size:17px;font-weight:800;margin-top:2px}
+.ov-chip .val.ink{color:var(--world)}
+
+/* 快捷四宫格 */
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.quick .q{background:var(--surface);border-radius:var(--r-card);padding:13px 6px;text-align:center;
+  box-shadow:var(--shadow-card)}
+.quick .q .qb{width:44px;height:44px;border-radius:16px;margin:0 auto 8px;display:flex;align-items:center;justify-content:center}
+.quick .q span{font-size:12.5px;font-weight:700}
+.qb.b1{background:var(--c-cream);color:var(--world)}
+.qb.b2{background:#E7E7FA;color:var(--c-blue)}
+.qb.b3{background:#E2F3EA;color:var(--c-mint)}
+.qb.b4{background:#FBE7EE;color:var(--c-pink)}
+
+/* 流水列表 */
+.rows{margin-bottom:14px}
+.rows .row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.rows .row:last-child{border-bottom:0}
+.row .ricon{width:42px;height:42px;border-radius:15px;flex:0 0 auto;display:flex;align-items:center;justify-content:center}
+.row .meta{min-width:0}
+.row .meta .t{font-size:15px;font-weight:700}
+.row .meta .s{font-size:12px;color:var(--dim);margin-top:2px}
+.row .end{margin-left:auto;text-align:right}
+.row .end .amt{font-size:15px;font-weight:800}
+.row .end .amt.plus{color:var(--c-mint)}
+.row .end .time{font-size:11px;color:var(--faint);margin-top:2px}
+
+/* 可展开小结卡 */
+.recap .more{max-height:0;overflow:hidden;transition:max-height .38s var(--ease)}
+.recap.open .more{max-height:360px}
+.bar-row{margin-top:12px}
+.bar-row .bl{display:flex;justify-content:font-size:13px;font-weight:700;margin-bottom:6px}
+.bar-row .bl .pct{color:var(--dim)}
+.track{height:10px;border-radius:var(--r-pill);background:var(--canvas);overflow:hidden}
+.track i{display:block;height:100%;border-radius:var(--r-pill)}
+
+/* ── 预算页 ── */
+.budget-head{background:var(--surface);border-radius:var(--r-card);padding:20px;margin-bottom:14px;box-shadow:var(--shadow-card)}
+.budget-head .cap{font-size:13px;color:var(--dim);font-weight:700}
+.budget-head .big{font-size:32px;font-weight:800;margin:4px 0}
+.budget-list .bitem{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.budget-list .bitem:last-child{border-bottom:0}
+.bitem .bicon{width:38px;height:38px;border-radius:14px;flex:0 0 auto;display:flex;align-items:center;justify-content:center}
+.bitem .binfo{flex:1;min-width:0}
+.bitem .binfo .bt{font-size:14.5px;font-weight:700}
+.bitem .binfo .btrack{margin-top:7px}
+.bitem .bamt{font-size:12.5px;color:var(--dim);font-weight:700;white-space:nowrap}
+.bitem .bamt.warn{color:var(--world)}
+
+.nudge{display:flex;gap:12px;align-items:center;background:#FBE7EE;border-radius:var(--r-card);padding:15px;margin-bottom:14px}
+.nudge .nface{width:42px;height:42px;border-radius:14px;flex:0 0 auto;background:var(--surface);
+  display:flex;align-items:center;justify-content:center;color:var(--c-pink)}
+.nudge p{font-size:13.5px;line-height:1.55}
+.nudge p b{color:var(--world)}
+
+/* ── 攒钱页 ── */
+.streak{display:flex;align-items:center;gap:10px;background:var(--c-cream);border-radius:var(--r-card);
+  padding:14px 16px;margin-bottom:14px}
+.streak .flame{width:38px;height:38px;border-radius:14px;background:var(--world);color:var(--accent);
+  display:flex;align-items:center;justify-content:center}
+.streak .st-txt{font-size:14px;font-weight:700;line-height:1.4}
+.streak .st-txt small{display:block;color:var(--dim);font-weight:600;font-size:12px}
+
+.goal{margin-bottom:16px}
+.goal .gcover{position:relative;height:150px;overflow:hidden}
+.goal .gcover img{width:100%;height:100%;object-fit:cover}
+.goal .gbody{padding:16px 18px 18px}
+.goal .gtop{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.goal .gname{font-size:17px;font-weight:800}
+.goal .gamt{font-size:13px;color:var(--dim);font-weight:700}
+.goal .gamt b{color:var(--ink);font-size:15px}
+.goal .gtrack{margin:12px 0 14px}
+.goal .gfoot{display:flex;align-items:center;gap:10px}
+.checkin{flex:1;height:46px;border-radius:var(--r-pill);background:var(--world);color:#FFF6E6;
+  font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;gap:7px;
+  transition:transform .18s var(--ease),background .25s var(--ease)}
+.checkin:active{transform:scale(.97)}
+.checkin.done{background:var(--c-mint);color:#103A26}
+.gcoins{font-size:13px;font-weight:800;color:var(--world);display:flex;align-items:center;gap:5px}
+
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.badge{background:var(--surface);border-radius:var(--r-card);padding:14px 8px;text-align:center;box-shadow:var(--shadow-card)}
+.badge .bface{width:42px;height:42px;border-radius:var(--r-pill);margin:0 auto 8px;display:flex;align-items:center;justify-content:center}
+.badge .bn{font-size:12px;font-weight:700}
+.badge .bd{font-size:10.5px;color:var(--dim);margin-top:3px}
+.badge.locked{opacity:.45}
+
+/* ── 星球页 ── */
+.search{display:flex;align-items:center;gap:10px;background:var(--surface);border-radius:var(--r-pill);
+  padding:12px 16px;margin-bottom:16px;box-shadow:var(--shadow-card);color:var(--dim)}
+.search .ic{width:19px;height:19px}
+.search input{border:0;background:none;outline:none;font:inherit;font-size:14.5px;color:var(--ink);flex:1;min-height:24px}
+.planet-grid{display:grid;grid-template-columns:1fr;gap:14px;margin-bottom:16px}
+.guide{background:var(--surface);border-radius:var(--r-card);overflow:hidden;box-shadow:var(--shadow-card)}
+.guide .gcover{height:132px;position:relative}
+.guide .gcover img{width:100%;height:100%;object-fit:cover}
+.guide .gtag{position:absolute;left:12px;bottom:12px;background:rgba(255,253,248,.92);
+  border-radius:var(--r-pill);padding:5px 11px;font-size:11.5px;font-weight:800;color:var(--ink)}
+.guide .gbody{padding:14px 16px 16px;display:flex;gap:12px;align-items:center}
+.guide .gbody .gtxt{flex:1;min-width:0}
+.guide .gbody .gt{font-size:15px;font-weight:800;line-height:1.4}
+.guide .gbody .gs{font-size:12px;color:var(--dim);margin-top:4px}
+.bm{width:38px;height:38px;border-radius:13px;background:var(--canvas);color:var(--faint);flex:0 0 auto;
+  display:flex;align-items:center;justify-content:center;transition:color .2s,background .2s}
+.bm.on{background:var(--c-cream);color:var(--world)}
+
+.tip{background:#2E7A68;color:#F2FFFB;border-radius:var(--r-card);padding:18px;margin-bottom:14px}
+.tip .th{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;margin-bottom:8px}
+.tip p{font-size:13.5px;line-height:1.6;opacity:.95}
+
+/* ── 悬浮主操作（记一笔） ── */
+.fab{position:absolute;right:20px;bottom:calc(var(--tab) + 18px);z-index:48;height:54px;padding:0 22px;
+  border-radius:var(--r-pill);background:var(--accent);color:var(--ink);font-weight:800;font-size:15px;
+  display:flex;align-items:center;gap:8px;box-shadow:0 12px 28px -8px rgba(180,120,20,.5)}
+.fab:active{transform:scale(.96)}
+.fab .ic{width:20px;height:20px}
+
+/* ── 底部 tab ── */
+.tabbar{position:absolute;left:0;right:0;bottom:0;z-index:50;height:var(--tab);padding-bottom:env(safe-area-inset-bottom);
+  display:flex;align-items:stretch;background:var(--surface);border-top:1px solid var(--line)}
+.tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  font-size:11px;font-weight:700;color:var(--faint)}
+.tabbar button .ic{width:23px;height:23px}
+.tabbar button.on{color:var(--world)}
+.tabbar button.on .ic-wrap{background:var(--c-cream)}
+.tabbar .ic-wrap{width:42px;height:30px;border-radius:12px;display:flex;align-items:center;justify-content:center;transition:background .2s}
+
+/* ── 弹层（相对取景框定位） ── */
+.scrim{position:absolute;inset:0;z-index:88;background:rgba(46,27,18,.46);opacity:0;pointer-events:none;transition:opacity .28s var(--ease)}
+.scrim.on{opacity:1;pointer-events:auto}
+.modal{position:absolute;left:0;right:0;bottom:0;z-index:90;background:var(--canvas);border-radius:26px 26px 0 0;
+  padding:14px 20px calc(env(safe-area-inset-bottom) + 22px);max-height:82%;overflow-y:auto;
+  transform:translateY(100%);transition:transform .34s var(--ease)}
+.modal.on{transform:none}
+.modal .grab{width:38px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 16px}
+.modal h3{font-size:19px;font-weight:800;margin-bottom:4px}
+.modal .sub{font-size:13px;color:var(--dim);margin-bottom:18px}
+.amount{font-size:40px;font-weight:800;letter-spacing:-.01em;margin:6px 0 18px}
+.amount .cur{font-size:20px;color:var(--dim);margin-right:4px}
+.chip-row{display:flex;gap:9px;overflow-x:auto;scrollbar-width:none;margin-bottom:18px}
+.chip-row::-webkit-scrollbar{display:none}
+.chip-row .chip{flex:0 0 auto;padding:9px 15px;border-radius:var(--r-pill);background:var(--surface);
+  border:1px solid var(--line);font-size:13.5px;font-weight:700;color:var(--dim)}
+.chip-row .chip.on{background:var(--world);border-color:var(--world);color:#FFF6E6}
+.memo{display:flex;align-items:center;gap:10px;background:var(--surface);border-radius:var(--r-control);
+  padding:13px 15px;margin-bottom:18px}
+.memo input{flex:1;border:0;background:none;outline:none;font:inherit;font-size:14.5px;min-height:24px}
+.modal-actions{display:flex;gap:12px}
+.modal-actions .cam{width:52px;height:52px;border-radius:var(--r-control);background:var(--surface);
+  border:1px dashed var(--line);display:flex;align-items:center;justify-content:center;color:var(--dim)}
+.modal-actions .save{flex:1;height:52px;border-radius:var(--r-pill);background:var(--world);color:#FFF6E6;font-weight:800;font-size:16px}
+.modal-actions .save:active{transform:scale(.98)}
+
+/* ── Toast ── */
+.toast{position:absolute;left:50%;bottom:calc(var(--tab) + 28px);z-index:70;transform:translate(-50%,14px);opacity:0;
+  pointer-events:none;max-width:80%;padding:12px 18px;border-radius:var(--r-pill);
+  background:var(--ink);color:#FFF6E6;font-size:13.5px;line-height:1.5;
+  transition:opacity .28s var(--ease),transform .28s var(--ease);box-shadow:var(--shadow-soft)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* 骨架屏 */
+.skel{background:linear-gradient(90deg,var(--surface),var(--line),var(--surface));background-size:200% 100%;
+  animation:sh 1.2s linear infinite;border-radius:var(--r-card)}
+@keyframes sh{to{background-position:-200% 0}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.floaty{animation:floaty 4s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="stage"><div id="app">
+  <div class="notch"></div>
+
+  <div class="statusbar">
+    <span>10:15</span>
+    <span class="sb-r"><i class="sig"></i><i class="wifi"></i><i class="bat"></i></span>
+  </div>
+
+  <div class="topbar" id="topbar"></div>
+
+  <div id="flow">
+
+    <!-- ════════════ 面板一 · 账单（首页） ════════════ -->
+    <section class="panel" data-panel="home">
+      <div class="hero-band">
+        <svg class="deco c1" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128 24a104 104 0 1 0 0 208 104 104 0 0 0 0-208Zm0 34a70 70 0 1 1 0 140 70 70 0 0 1 0-140ZM96 96h64v64H96z" fill-rule="evenodd"/></svg>
+        <svg class="deco c2" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128 40c18 30 60 40 60 84a60 60 0 0 1-120 0c0-44 42-54 60-84Z"/></svg>
+        <div class="hello">下午好，同学<b>今天也要把钱袋捂好呀</b></div>
+        <div class="hero-cat floaty"><img src="https://aka.doubaocdn.com/s/PIbrUDkhlf" alt="招财猫 IP"></div>
+      </div>
+
+      <div class="card overview">
+        <div class="pad">
+          <div class="cap" style="font-size:13px;color:var(--dim);font-weight:700">本月结余（元）</div>
+          <div class="big"><span class="unit">¥</span>628.50</div>
+          <div class="ov-row">
+            <div class="ov-chip"><div class="lab">本月已花</div><div class="val">¥1,371.50</div></div>
+            <div class="ov-chip"><div class="lab">本月预算</div><div class="val ink">¥2,000.00</div></div>
+            <div class="ov-chip"><div class="lab">已攒目标</div><div class="val">¥3,100</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="quick">
+        <button class="q" data-open-modal><div class="qb b1"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM184,136H136v48a8,8,0,0,1-16,0V136H72a8,8,0,0,1,0-16h48V72a8,8,0,0,1,16,0v48h48a8,8,0,0,1,0,16Z"/></svg></div><span>记一笔</span></button>
+        <button class="q" data-open-modal><div class="qb b2"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M208,56H180.28L166.65,35.56A8,8,0,0,0,160,32H96a8,8,0,0,0-6.65,3.56L75.71,56H48A24,24,0,0,0,24,80V192a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V80A24,24,0,0,0,208,56Zm-44,76a36,36,0,1,1-36-36A36,36,0,0,1,164,132Z"/></svg></div><span>拍照记账</span></button>
+        <button class="q" data-go-tab="budget"><div class="qb b3"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,16a88,88,0,0,1,71.87,37.27L128,118.76Zm0,176a88,88,0,0,1-71.87-37.27L207.89,91.12A88,88,0,0,1,128,216Z"/></svg></div><span>预算</span></button>
+        <button class="q" data-go-tab="planet"><div class="qb b4"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M232,104a8,8,0,0,0,8-8V64a16,16,0,0,0-16-16H32A16,16,0,0,0,16,64V96a8,8,0,0,0,8,8,24,24,0,0,1,0,48,8,8,0,0,0-8,8v32a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V160a8,8,0,0,0-8-8,24,24,0,0,1,0-48ZM32,167.2a40,40,0,0,0,0-78.4V64H88V192H32Z"/></svg></div><span>省钱攻略</span></button>
+      </div>
+
+      <div class="sec-h"><h3>最近账单</h3><button class="more-link" data-go-tab="budget">全部<svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M221.66,133.66l-72,72A8,8,0,0,1,136,200V136H40a8,8,0,0,1,0-16h96V56a8,8,0,0,1,13.66-5.66l72,72A8,8,0,0,1,221.66,133.66Z"/></svg></button></div>
+      <div class="card rows pad">
+        <div class="row">
+          <div class="ricon" style="background:#E2F3EA;color:var(--c-mint)"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M216,40V224a8,8,0,0,1-16,0V176H152a8,8,0,0,1-8-8,268.75,268.75,0,0,1,7.22-56.88c9.78-40.49,28.32-67.63,53.63-78.47A8,8,0,0,1,216,40Zm-96.11-1.31a8,8,0,1,0-15.78,2.63L111.89,88H88V40a8,8,0,0,0-16,0V88H48.11l7.78-46.68a8,8,0,1,0-15.78-2.63l-8,48A8.17,8.17,0,0,0,32,88a48.07,48.07,0,0,0,40,47.32V224a8,8,0,0,0,16,0V135.32A48.07,48.07,0,0,0,128,88a8.17,8.17,0,0,0-.11-1.31Z"/></svg></div>
+          <div class="meta"><div class="t">食堂午餐</div><div class="s">餐饮外卖 · 今天 12:20</div></div>
+          <div class="end"><div class="amt">-12.50</div><div class="time">午饭</div></div>
+        </div>
+        <div class="row">
+          <div class="ricon" style="background:#FBE7EE;color:var(--c-pink)"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm-88,96A48.05,48.05,0,0,1,80,88a8,8,0,0,1,16,0,32,32,0,0,0,64,0,8,8,0,0,1,16,0A48.05,48.05,0,0,1,128,136Z"/></svg></div>
+          <div class="meta"><div class="t">果茶奶茶</div><div class="s">奶茶零食 · 今天 14:05</div></div>
+          <div class="end"><div class="amt">-9.90</div><div class="time">下午茶</div></div>
+        </div>
+        <div class="row">
+          <div class="ricon" style="background:#E7E7FA;color:var(--c-blue)"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M232,128v56a24,24,0,0,1-24,24H192a24,24,0,0,1-24-24V144a24,24,0,0,1,24-24h23.65a87.71,87.71,0,0,0-87-80H128a88,88,0,0,0-87.64,80H64a24,24,0,0,1,24,24v40a24,24,0,0,1-24,24H48a24,24,0,0,1-24-24V128A104.11,104.11,0,0,1,201.89,54.66,103.41,103.41,0,0,1,232,128Z"/></svg></div>
+          <div class="meta"><div class="t">入耳式耳机</div><div class="s">网购服饰 · 昨天 21:30</div></div>
+          <div class="end"><div class="amt">-199.00</div><div class="time">网购</div></div>
+        </div>
+      </div>
+
+      <article class="card recap" data-expand>
+        <div class="pad">
+          <div class="sec-h" style="margin:0"><h3>本周消费小结</h3><button class="more-link" data-toggle>展开</button></div>
+          <div style="font-size:13px;color:var(--dim);margin-top:6px">本周共支出 ¥486.90，比上周少花 ¥62，继续保持。</div>
+          <div class="more">
+            <div class="bar-row"><div class="bl"><span>餐饮外卖</span><span class="pct">48%</span></div><div class="track"><i style="width:48%;background:var(--c-mint)"></i></div></div>
+            <div class="bar-row"><div class="bl"><span>网购服饰</span><span class="pct">30%</span></div><div class="track"><i style="width:30%;background:var(--c-blue)"></i></div></div>
+            <div class="bar-row"><div class="bl"><span>奶茶零食</span><span class="pct">12%</span></div><div class="track"><i style="width:12%;background:var(--c-pink)"></i></div></div>
+            <div class="bar-row"><div class="bl"><span>聚餐社交</span><span class="pct">10%</span></div><div class="track"><i style="width:10%;background:var(--c-gold)"></i></div></div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ════════════ 面板二 · 预算 ════════════ -->
+    <section class="panel off" data-panel="budget">
+      <div class="budget-head">
+        <div class="cap">本月预算（元）</div>
+        <div class="big">¥628.50 <span style="font-size:14px;color:var(--dim);font-weight:700">剩余</span></div>
+        <div class="bar-row" style="margin:0"><div class="track" style="height:12px"><i style="width:68%;background:var(--world)"></i></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--dim);margin-top:8px;font-weight:700"><span>已用 ¥1,371.50</span><span>68%</span></div>
+      </div>
+
+      <div class="nudge">
+        <div class="nface"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M168,224a8,8,0,0,1-8,8H96a8,8,0,1,1,0-16h64A8,8,0,0,1,168,224Zm53.81-48.06C216.25,166.38,208,139.33,208,104a80,80,0,1,0-160,0c0,35.34-8.26,62.38-13.81,71.94A16,16,0,0,0,48,200H208a16,16,0,0,0,13.8-24.06Z"/></svg></div>
+        <p>这周<b>奶茶零食</b>花得有点快哦，明天可以先从食堂带杯温水，省下的都是攒旅行的钱。</p>
+      </div>
+
+      <div class="card budget-list pad">
+        <div class="bitem">
+          <div class="bicon" style="background:#E2F3EA;color:var(--c-mint)"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M216,40V224a8,8,0,0,1-16,0V176H152a8,8,0,0,1-8-8,268.75,268.75,0,0,1,7.22-56.88c9.78-40.49,28.32-67.63,53.63-78.47A8,8,0,0,1,216,40Z"/></svg></div>
+          <div class="binfo"><div class="bt">餐饮外卖</div><div class="btrack"><div class="track"><i style="width:82%;background:var(--c-mint)"></i></div></div></div>
+          <div class="bamt warn">574/700</div>
+        </div>
+        <div class="bitem">
+          <div class="bicon" style="background:#E7E7FA;color:var(--c-blue)"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm-88,96A48.05,48.05,0,0,1,80,88a8,8,0,0,1,16,0,32,32,0,0,0,64,0,8,8,0,0,1,16,0A48.05,48.05,0,0,1,128,136Z"/></svg></div>
+          <div class="binfo"><div class="bt">网购服饰</div><div class="btrack"><div class="track"><i style="width:64%;background:var(--c-blue)"></i></div></div></div>
+          <div class="bamt">320/500</div>
+        </div>
+        <div class="bitem">
+          <div class="bicon" style="background:#FBE7EE;color:var(--c-pink)"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M173.79,51.48a221.25,221.25,0,0,0-41.67-34.34,8,8,0,0,0-8.24,0A221.25,221.25,0,0,0,82.21,51.48C54.59,80.48,40,112.47,40,144a88,88,0,0,0,176,0C216,112.47,201.41,80.48,173.79,51.48ZM96,184c0-27.67,22.53-47.28,32-54.3,9.48,7,32,26.63,32,54.3a32,32,0,0,1-64,0Z"/></svg></div>
+          <div class="binfo"><div class="bt">奶茶零食</div><div class="btrack"><div class="track"><i style="width:45%;background:var(--c-pink)"></i></div></div></div>
+          <div class="bamt">90/200</div>
+        </div>
+        <div class="bitem">
+          <div class="bicon" style="background:var(--c-cream);color:var(--world)"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M232,104a8,8,0,0,0,8-8V64a16,16,0,0,0-16-16H32A16,16,0,0,0,16,64V96a8,8,0,0,0,8,8,24,24,0,0,1,0,48,8,8,0,0,0-8,8v32a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V160a8,8,0,0,0-8-8,24,24,0,0,1,0-48Z"/></svg></div>
+          <div class="binfo"><div class="bt">聚餐社交</div><div class="btrack"><div class="track"><i style="width:30%;background:var(--c-gold)"></i></div></div></div>
+          <div class="bamt">90/300</div>
+        </div>
+        <div class="bitem">
+          <div class="bicon" style="background:#E2F3EA;color:var(--c-teal)"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M232,48H168a32,32,0,0,0-32,32v87.73a8.17,8.17,0,0,1-7.47,8.25,8,8,0,0,1-8.53-8V80A32,32,0,0,0,88,48H24a8,8,0,0,0-8,8V200a8,8,0,0,0,8,8H96a24,24,0,0,1,24,23.94,7.9,7.9,0,0,0,5.12,7.55A8,8,0,0,0,136,232a24,24,0,0,1,24-24h72a8,8,0,0,0,8-8V56A8,8,0,0,0,232,48Z"/></svg></div>
+          <div class="binfo"><div class="bt">学习资料</div><div class="btrack"><div class="track"><i style="width:18%;background:var(--c-teal)"></i></div></div></div>
+          <div class="bamt">27/150</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════ 面板三 · 攒钱计划 ════════════ -->
+    <section class="panel off" data-panel="goal">
+      <div class="streak">
+        <div class="flame"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M173.79,51.48a221.25,221.25,0,0,0-41.67-34.34,8,8,0,0,0-8.24,0A221.25,221.25,0,0,0,82.21,51.48C54.59,80.48,40,112.47,40,144a88,88,0,0,0,176,0C216,112.47,201.41,80.48,173.79,51.48ZM96,184c0-27.67,22.53-47.28,32-54.3,9.48,7,32,26.63,32,54.3a32,32,0,0,1-64,0Z"/></svg></div>
+        <div class="st-txt">已连续打卡 12 天<small>招财猫说：再坚持一下，愿望更近啦</small></div>
+      </div>
+
+      <article class="card goal" data-expand>
+        <div class="gcover"><img src="https://aka.doubaocdn.com/s/71sUxV9Djf" alt="云南旅行攒钱目标"></div>
+        <div class="gbody">
+          <div class="gtop"><div class="gname">毕业去云南旅行</div><div class="gamt"><b>¥3,100</b> / ¥5,000</div></div>
+          <div class="gtrack"><div class="track"><i style="width:62%;background:var(--c-gold)"></i></div></div>
+          <div class="gfoot">
+            <button class="checkin" data-checkin><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm-12.6,149.4-34.6-34.6,11.3-11.3,23.3,23.3,52.6-52.6,11.3,11.3Z"/></svg><span>今日打卡</span></button>
+            <div class="gcoins"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M184,89.57V84c0-25.08-37.83-44-88-44S8,58.92,8,84v40c0,20.89,26.25,37.49,64,42.46V172c0,25.08,37.83,44,88,44s88-18.92,88-44V132C248,111.3,222.58,94.68,184,89.57Z"/></svg>+¥20</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card goal">
+        <div class="gcover"><img src="https://aka.doubaocdn.com/s/k5bC2VPp7h" alt="降噪耳机攒钱目标"></div>
+        <div class="gbody">
+          <div class="gtop"><div class="gname">降噪耳机</div><div class="gamt"><b>¥420</b> / ¥1,200</div></div>
+          <div class="gtrack"><div class="track"><i style="width:35%;background:var(--c-pink)"></i></div></div>
+        </div>
+      </article>
+
+      <div class="sec-h"><h3>成就徽章</h3></div>
+      <div class="badges">
+        <div class="badge"><div class="bface" style="background:var(--c-cream);color:var(--world)"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M216,96A88,88,0,1,0,72,163.83V240a8,8,0,0,0,11.58,7.16L128,225l44.43,22.21A8.07,8.07,0,0,0,176,248a8,8,0,0,0,8-8V163.83A87.85,87.85,0,0,0,216,96ZM56,96a72,72,0,1,1,72,72A72.08,72.08,0,0,1,56,96Z"/></svg></div><div class="bn">初来乍到</div><div class="bd">记满 5 笔</div></div>
+        <div class="badge"><div class="bface" style="background:#E2F3EA;color:var(--c-mint)"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M173.79,51.48a221.25,221.25,0,0,0-41.67-34.34,8,8,0,0,0-8.24,0A221.25,221.25,0,0,0,82.21,51.48C54.59,80.48,40,112.47,40,144a88,88,0,0,0,176,0C216,112.47,201.41,80.48,173.79,51.48Z"/></svg></div><div class="bn">连续 7 天</div><div class="bd">打卡一周</div></div>
+        <div class="badge locked"><div class="bface" style="background:var(--canvas);color:var(--faint)"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M221.87,83.16A104.1,104.1,0,1,1,195.67,49l22.67-22.68a8,8,0,0,1,11.32,11.32L167.6,99.71h0l-37.71,37.71-23.95,23.95a40,40,0,0,0,62-35.67,8,8,0,1,1,16-.9,56,56,0,0,1-95.5,42.79h0a56,56,0,0,1,73.13-84.43L184.3,60.39a87.88,87.88,0,1,0,23.13,29.67,8,8,0,0,1,14.44-6.9Z"/></svg></div><div class="bn">攒钱达人</div><div class="bd">存满 ¥3,000</div></div>
+      </div>
+    </section>
+
+    <!-- ════════════ 面板四 · 省钱星球 ════════════ -->
+    <section class="panel off" data-panel="planet">
+      <div class="search">
+        <svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M168,112a56,56,0,1,1-56-56A56,56,0,0,1,168,112Zm61.66,117.66a8,8,0,0,1-11.32,0l-50.06-50.07a88,88,0,1,1,11.32-11.31l50.06,50.06A8,8,0,0,1,229.66,229.66ZM112,184a72,72,0,1,0-72-72A72.08,72.08,0,0,0,112,184Z"/></svg>
+        <input type="text" placeholder="搜食堂、比价、教材攻略…" aria-label="搜索攻略">
+      </div>
+
+      <div class="planet-grid">
+        <article class="guide">
+          <div class="gcover"><img src="https://aka.doubaocdn.com/s/5Y0apwZ1hh" alt="食堂打饭攻略"><span class="gtag">食堂 · 刚需</span></div>
+          <div class="gbody">
+            <div class="gtxt"><div class="gt">食堂怎么打饭最划算</div><div class="gs">两荤一素搭配，避开高价窗口，一顿控制在 12 元内</div></div>
+            <button class="bm" data-bookmark aria-label="收藏"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M184,32H72A16,16,0,0,0,56,48V224a8,8,0,0,0,12.24,6.78L128,193.43l59.77,37.35A8,8,0,0,0,200,224V48A16,16,0,0,0,184,32Z"/></svg></button>
+          </div>
+        </article>
+
+        <article class="guide">
+          <div class="gcover"><img src="https://aka.doubaocdn.com/s/nPO2T8TRv7" alt="网购比价攻略"><span class="gtag">网购 · 比价</span></div>
+          <div class="gbody">
+            <div class="gtxt"><div class="gt">网购比价避坑指南</div><div class="gs">先加购物车等三天，跨平台比价，凑满减不如凑刚需</div></div>
+            <button class="bm" data-bookmark aria-label="收藏"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M184,32H72A16,16,0,0,0,56,48V224a8,8,0,0,0,12.24,6.78L128,193.43l59.77,37.35A8,8,0,0,0,200,224V48A16,16,0,0,0,184,32Z"/></svg></button>
+          </div>
+        </article>
+
+        <article class="guide">
+          <div class="gcover"><img src="https://aka.doubaocdn.com/s/BtB12cNM5j" alt="教材购买攻略"><span class="gtag">学习 · 省钱</span></div>
+          <div class="gbody">
+            <div class="gtxt"><div class="gt">教材二手与电子版攻略</div><div class="gs">学长学姐闲置群、图书馆借阅、正版电子书三个渠道对比</div></div>
+            <button class="bm" data-bookmark aria-label="收藏"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M184,32H72A16,16,0,0,0,56,48V224a8,8,0,0,0,12.24,6.78L128,193.43l59.77,37.35A8,8,0,0,0,200,224V48A16,16,0,0,0,184,32Z"/></svg></button>
+          </div>
+        </article>
+      </div>
+
+      <div class="tip">
+        <div class="th"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M223.45,40.07a8,8,0,0,0-7.52-7.52C139.8,28.08,78.82,51,52.82,94a87.09,87.09,0,0,0-12.76,49A101.72,101.72,0,0,0,46.7,175.2a4,4,0,0,0,6.61,1.43l85-86.3a8,8,0,0,1,11.32,11.32L56.74,195.94,42.55,210.13a8.2,8.2,0,0,0-.6,11.1,8,8,0,0,0,11.71.43l16.79-16.79c14.14,6.84,28.41,10.57,42.56,11.07q1.67.06,3.33.06A86.93,86.93,0,0,0,162,203.18C205,177.18,227.93,116.21,223.45,40.07Z"/></svg>理财小课堂</div>
+        <p>分清刚需和冲动：下单前先等 10 分钟，问问自己这周是不是真的需要。会花钱，比会省钱更重要。</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- 悬浮主操作 -->
+  <button class="fab" data-open-modal><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM184,136H136v48a8,8,0,0,1-16,0V136H72a8,8,0,0,1,0-16h48V72a8,8,0,0,1,16,0v48h48a8,8,0,0,1,0,16Z"/></svg>记一笔</button>
+
+  <!-- 底部 tab -->
+  <nav class="tabbar">
+    <button class="on" data-go="home"><span class="ic-wrap"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M216,64H56a8,8,0,0,1,0-16H192a8,8,0,0,0,0-16H56A24,24,0,0,0,32,56V184a24,24,0,0,0,24,24H216a16,16,0,0,0,16-16V80A16,16,0,0,0,216,64Zm-36,80a12,12,0,1,1,12-12A12,12,0,0,1,180,144Z"/></svg></span>账单</button>
+    <button data-go="budget"><span class="ic-wrap"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,16a88,88,0,0,1,71.87,37.27L128,118.76Zm0,176a88,88,0,0,1-71.87-37.27L207.89,91.12A88,88,0,0,1,128,216Z"/></svg></span>预算</button>
+    <button data-go="goal"><span class="ic-wrap"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M226,88.08c-.4-1-.82-2-1.25-3a87.93,87.93,0,0,0-30.17-37H216a8,8,0,0,0,0-16H112a88.12,88.12,0,0,0-87.72,81A32,32,0,0,0,0,144a8,8,0,0,0,16,0,16,16,0,0,1,8.57-14.16A87.69,87.69,0,0,0,46,178.22l12.56,35.16A16,16,0,0,0,73.64,224H86.36a16,16,0,0,0,15.07-10.62l1.92-5.38h57.3l1.92,5.38A16,16,0,0,0,177.64,224h12.72a16,16,0,0,0,15.07-10.62L221.64,168H224a24,24,0,0,0,24-24V112A24,24,0,0,0,226,88.08ZM152,72H112a8,8,0,0,1,0-16h40a8,8,0,0,1,0,16Zm28,56a12,12,0,1,1,12-12A12,12,0,0,1,180,128Z"/></svg></span>攒钱</button>
+    <button data-go="planet"><span class="ic-wrap"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M101.85,191.14C97.34,201,82.29,224,40,224a8,8,0,0,1-8-8c0-42.29,23-57.34,32.86-61.85a8,8,0,0,1,6.64,14.56c-6.43,2.93-20.62,12.36-23.12,38.91,26.55-2.5,36-16.69,38.91-23.12a8,8,0,1,1,14.56,6.64Zm122-144a16,16,0,0,0-15-15c-12.58-.75-44.73.4-71.4,27.07h0L88,108.7A8,8,0,0,1,76.67,97.39l26.56-26.57A4,4,0,0,0,100.41,64H74.35A15.9,15.9,0,0,0,63,68.68L28.7,103a16,16,0,0,0,9.07,27.16l38.47,5.37,44.21,44.21,5.37,38.49a15.94,15.94,0,0,0,10.78,12.92,16.11,16.11,0,0,0,5.1.83A15.91,15.91,0,0,0,153,227.3L187.32,193A16,16,0,0,0,192,181.65V155.59a4,4,0,0,0-6.83-2.82l-26.57,26.56a8,8,0,0,1-11.71-.42,8.2,8.2,0,0,1,.6-11.1l49.27-49.27h0C223.45,91.86,224.6,59.71,223.85,47.12Z"/></svg></span>星球</button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="scrim" id="scrim"></div>
+  <div class="modal" id="modal">
+    <div class="grab"></div>
+    <h3>记一笔</h3>
+    <div class="sub">招财猫帮你记着，钱花在哪儿一目了然</div>
+    <div class="amount"><span class="cur">¥</span><span id="amountNum">0.00</span></div>
+    <div class="chip-row" id="catChips">
+      <button class="chip on">餐饮外卖</button>
+      <button class="chip">网购服饰</button>
+      <button class="chip">奶茶零食</button>
+      <button class="chip">聚餐社交</button>
+      <button class="chip">学习资料</button>
+      <button class="chip">娱乐会员</button>
+    </div>
+    <div class="memo">
+      <svg class="ic" viewBox="0 0 256 256" fill="currentColor" style="width:19px;height:19px;color:var(--dim)"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm-88,96A48.05,48.05,0,0,1,80,88a8,8,0,0,1,16,0,32,32,0,0,0,64,0,8,8,0,0,1,16,0A48.05,48.05,0,0,1,128,136Z"/></svg>
+      <input type="text" placeholder="备注，比如：今天的午饭">
+    </div>
+    <div class="modal-actions">
+      <button class="cam" aria-label="拍照识别小票"><svg class="ic" viewBox="0 0 256 256" fill="currentColor"><path d="M208,56H180.28L166.65,35.56A8,8,0,0,0,160,32H96a8,8,0,0,0-6.65,3.56L75.71,56H48A24,24,0,0,0,24,80V192a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V80A24,24,0,0,0,208,56Zm-44,76a36,36,0,1,1-36-36A36,36,0,0,1,164,132Z"/></svg></button>
+      <button class="save" id="saveEntry">保存账单</button>
+    </div>
+  </div>
+</div></div>
+
+<script>
+const toastEl=document.getElementById('toast');let toastT;
+function toast(msg){toastEl.textContent=msg;toastEl.classList.add('on');
+  clearTimeout(toastT);toastT=setTimeout(()=>toastEl.classList.remove('on'),1600);}
+
+/* 状态一：底部 tab 切换，柔和滑入 */
+const panels=[...document.querySelectorAll('.panel')];
+const tabs=[...document.querySelectorAll('.tabbar button')];
+function goTab(go){
+  tabs.forEach(x=>x.classList.toggle('on',x.dataset.go===go));
+  panels.forEach(p=>{
+    const on=p.dataset.panel===go;
+    p.classList.toggle('off',!on);
+    if(on){p.classList.remove('enter');void p.offsetWidth;p.classList.add('enter');}
+  });
+  document.getElementById('flow').scrollTop=0;
+}
+tabs.forEach(b=>b.onclick=()=>goTab(b.dataset.go));
+document.querySelectorAll('[data-go-tab]').forEach(el=>el.onclick=()=>goTab(el.dataset.goTab));
+
+/* 状态二：卡片展开 / 收起，文案跟随状态 */
+document.querySelectorAll('[data-expand]').forEach(c=>{
+  c.addEventListener('click',e=>{
+    if(e.target.closest('button[data-checkin],button[data-bookmark]'))return;
+    c.classList.toggle('open');
+    const t=c.querySelector('[data-toggle]');
+    if(t)t.textContent=c.classList.contains('open')?'收起':'展开';
+  });
+});
+
+/* 状态三：攒钱打卡，按钮四态 + 进度反馈 */
+document.querySelectorAll('[data-checkin]').forEach(btn=>{
+  btn.onclick=()=>{
+    if(btn.classList.contains('done')){toast('今天已经打过卡啦，明天再来～');return;}
+    btn.classList.add('done');
+    btn.querySelector('span').textContent='已打卡';
+    toast('打卡成功，招财猫又帮你攒下一笔！');
+  };
+});
+
+/* 状态四：攻略收藏，已收藏态 + 反馈 */
+document.querySelectorAll('[data-bookmark]').forEach(bm=>{
+  bm.onclick=()=>{
+    bm.classList.toggle('on');
+    toast(bm.classList.contains('on')?'已收藏到省钱锦囊':'已取消收藏');
+  };
+});
+
+/* 弹窗开关：scrim 与 modal 一起上滑 */
+const scrim=document.getElementById('scrim'),modal=document.getElementById('modal');
+function openModal(on){if(!scrim||!modal)return;scrim.classList.toggle('on',on);modal.classList.toggle('on',on);}
+if(scrim)scrim.onclick=()=>openModal(false);
+document.querySelectorAll('[data-open-modal]').forEach(el=>el.onclick=()=>openModal(true));
+
+/* 分类 chip 选中态 */
+document.querySelectorAll('#catChips .chip').forEach(ch=>{
+  ch.onclick=()=>{
+    document.querySelectorAll('#catChips .chip').forEach(x=>x.classList.remove('on'));
+    ch.classList.add('on');
+  };
+});
+
+/* 保存账单：副作用一句解释 */
+document.getElementById('saveEntry').onclick=()=>{
+  openModal(false);toast('记好啦，这笔已经归入对应分类');
+};
+
+/* 多通路：进屏懒加载骨架（等待做成内容） */
+const io=new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting){e.target.classList.remove('skel');io.unobserve(e.target);}
+}),{threshold:.2});
+document.querySelectorAll('.skel').forEach(e=>io.observe(e));
+
+/* 关键屏声明：截图器只枚举这份清单 */
+window.__UI_CAPTURE__={
+  reset:async()=>{openModal(false);goTab('home');},
+  states:[
+    {id:'home',label:'账单首页'},
+    {id:'modal',label:'记一笔弹层',go:async()=>openModal(true)},
+    {id:'tab-budget',label:'预算页',go:async()=>goTab('budget')},
+    {id:'tab-goal',label:'攒钱页',go:async()=>goTab('goal')},
+    {id:'tab-planet',label:'省钱星球',go:async()=>goTab('planet')}
+  ]};
+</script>
+</body>
+</html>
+
+
+请严格按照上面的 HTML 代码创建应用，不要做任何修改。
