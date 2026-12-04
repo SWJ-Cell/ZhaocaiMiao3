@@ -19,12 +19,13 @@ titles.wardrobe='衣帽间';
 const balanceCat35=()=>read33().wear==='berry'?cat33().replace('</svg>','<g transform="translate(50 118) scale(1.35)"><path d="M34 32q9 5 14 1 3-14 11-14 12 1 17 14 6 0 13-4-1 20-27 23-23-1-28-20Z" fill="#ffe36c" stroke="#3b2452" stroke-width="3.3" stroke-linejoin="round"/><path d="M45 41q15 7 34-3" fill="none" stroke="#cc8a43" stroke-width="2.3" stroke-linecap="round"/></g></svg>'):cat33(read33().wear);
 screens.home=()=>{
  const used=spending(),daily=sum(data.bills.filter(b=>b.type==='out'&&b.date===today));
- return `<section class="j34-balance ref35-balance"><small>本月可用</small><strong class="amount" data-j34-balance>${yuan(data.limit-used)}</strong><p>今日支出 ${yuan(daily)}</p><span class="ref35-balance-star">${sparkle33}</span>${balanceCat35()}</section>
- ${dailyBudgetCampus33()}
- <section class="j34-quick"><span class="ref35-note">${noteArt35}</span><div><strong>快速记账</strong><small>随手记录校园开销</small></div>${btn('<span class="j34-ticket-icon">'+glyph33('entry',20)+'</span> 记一笔','entry','p33-cta','entry')}</section>
+ const plan=allowanceCampus33();
+ return `<section class="j34-balance ref35-balance campus-allowance campus-ledger-hero"><div><small>周期日均可用</small><strong class="campus-hero-value" data-campus-daily>${yuan(plan.daily)}</strong><p>距下次生活费 ${plan.days} 天 · ${dateCampus33(plan.next)}到账</p></div>
+ <div class="campus-hero-foot"><small>本月可用 <strong data-j34-balance>${yuan(data.limit-used)}</strong></small><small>今日支出 ${yuan(daily)}</small>${nav('调整','allowance-day','campus-plan-link')}</div>
+ <span class="ref35-balance-star">${sparkle33}</span>${balanceCat35()}</section>
  ${quickCampusButtons33()}
- <div class="j34-links">${nav('搜索账单','search','p33-soft')}${nav('消费日历','calendar','p33-soft')}${nav('更多工具','book-tools','p33-soft')}</div>
- <div class="ref35-ledger-title"><h2>最近账单</h2><div>${noteArt35}${cat33()}</div></div>${dailyRows34(order(data.bills).slice(0,12))||'<p class="f33-empty-line">还没有账单。</p>'}`;
+ <div class="j34-links">${btn('<span class="j34-ticket-icon">'+glyph33('entry',18)+'</span> 记一笔','entry','p33-cta','entry')}${nav('搜索账单','search','p33-soft')}${nav('消费日历','calendar','p33-soft')}${nav('更多工具','book-tools','p33-soft')}</div>
+ <div class="ref35-ledger-title"><h2>最近账单</h2><div>${noteArt35}${cat33()}</div></div><div class="campus-receipt">${dailyRows34(order(data.bills).slice(0,12))||'<p class="f33-empty-line">还没有账单。</p>'}</div>`;
 };
 const beforeCalendar35=screens.calendar;
 screens.calendar=()=>'<div class="ref35-calendar-copy"><p>每日开销一目了然</p></div>'+beforeCalendar35().replace('<section class="j34-calendar"','<div class="ref35-calendar-top">'+book35+cat33()+'</div><section class="j34-calendar"')+'<div class="ref35-campus-footer">'+campus35+'</div>';

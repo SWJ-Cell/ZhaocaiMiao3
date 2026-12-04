@@ -19,7 +19,22 @@ def build():
     assets["rooms"] = {key: (SRC / file).read_text(encoding="utf-8") for key,file in {"sun":"room.svg","dream":"room-dream.svg"}.items()}
     assets["referenceRoom"] = (SRC / "room-reference.svg").read_text(encoding="utf-8")
     assets["wardrobe"] = base64.b64encode((SRC / "assets/wardrobe.webp").read_bytes()).decode("ascii")
-    assets["coverScene"] = (SRC / "assets/cover-decoration.svg").read_text(encoding="utf-8")
+    landscape = (SRC / "assets/campus-landscape.svg").read_text(encoding="utf-8")
+    landscape_layers = landscape[landscape.index(">") + 1 : landscape.rfind("</svg>")]
+    assets["coverScene"] = (SRC / "assets/cover-stamp.svg").read_text(encoding="utf-8").replace(
+        "<!-- campus-landscape -->", landscape_layers
+    )
+    window_start = '<path d="M88 228v-56'
+    room = assets["referenceRoom"]
+    insert = room.index(window_start)
+    end = room.index('<path d="M78 231', insert)
+    assets["referenceRoom"] = (
+        room[:insert] + '<defs><clipPath id="campus-house-glass"><path d="M88 228v-56a47 47 0 1 1 94 0v56Z"/></clipPath></defs>'
+        + '<g clip-path="url(#campus-house-glass)"><g transform="translate(87 124) scale(.32 .39)">'
+        + landscape_layers + '</g></g><path d="M88 228v-56a47 47 0 1 1 94 0v56Z" fill="none"/>'
+        + '<path d="M135 126v102m-47-44h94" fill="none" stroke="#fffdf6" stroke-width="2"/>'
+        + room[end:]
+    )
     assets["coverMascot"] = base64.b64encode((SRC / "assets/cover-mascot.webp").read_bytes()).decode("ascii")
     assets["variants"] = data["outfits"]
     script = "\n".join((SRC / f).read_text(encoding="utf-8") for f in ("sample.js", "full.js", "motion.js", "reference.js", "campus.js"))

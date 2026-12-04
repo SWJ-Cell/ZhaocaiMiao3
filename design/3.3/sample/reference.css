@@ -49,3 +49,37 @@
 .reference35 .p33-cover-entry .p33-cta{min-height:56px;border:1.5px solid #ad7927;background:#ffdf63;box-shadow:0 4px #e8bd53;text-align:center;color:#321845;font-size:17px}
 .reference35 .p33-cover-entry .p33-text{font-size:13px;min-height:44px;justify-self:center;color:#785c84}
 @media(max-height:690px){.reference35 .p33-cover{padding-top:25px}.p33-cover-entry{margin-top:-12px}}
+
+/* Campus stationery treatment. The illustrations sit outside financial text. */
+.reference35 .p33-campus-cover{background:#fff9f1}
+.p33-campus-cover .p33-cover-brand h1{letter-spacing:.035em}
+.p33-campus-cover .p33-cover-brand::after{content:'';display:block;width:94px;height:10px;border-top:4px solid #d8aceb;border-radius:54% 46% 48% 52%;transform:rotate(-3deg);margin:10px auto 0}
+.p33-campus-cover .p33-cover-cat{top:33%;left:23%;width:54%;height:51%}
+.p33-campus-cover .p33-floatcoin{right:8%;top:43%;width:11%}
+.reference35 .campus-ledger-hero{display:block;height:auto;min-height:163px;padding:16px 16px 9px;border:none}
+.reference35 .campus-ledger-hero>div:first-child{border:none;padding:0;position:relative;z-index:1;width:70%}
+.reference35 .campus-ledger-hero>div:first-child>small{font-size:14px;color:#482b5d}
+.reference35 .campus-ledger-hero strong.campus-hero-value{font-size:38px;line-height:1.12;letter-spacing:-1px;padding:5px 0}
+.reference35 .campus-ledger-hero>div:first-child p{font-size:11px;color:#68457e;white-space:nowrap}
+.reference35 .campus-ledger-hero>.s33-art{width:154px;right:1px;bottom:14px}
+.reference35 .campus-ledger-hero .ref35-balance-star{right:118px;top:16px}
+.campus-hero-foot{display:flex;align-items:center;gap:9px;position:relative;z-index:1;min-height:44px;margin-top:7px;border-top:1px solid #d6bde3}
+.campus-hero-foot small{font-size:11px;white-space:nowrap}
+.campus-hero-foot [data-j34-balance]{display:inline;font-size:13px}
+.campus-hero-foot .campus-plan-link{margin-left:auto;padding:0 5px}
+.reference35 .campus-quick{gap:9px}
+.reference35 .campus-shortcut{position:relative;min-height:72px;display:grid;justify-content:center;justify-items:center;gap:0;padding:7px 4px;border:1px solid #e5cde5}
+.reference35 .campus-shortcut svg{width:30px;height:30px}
+.reference35 .campus-shortcut:before,.reference35 .campus-shortcut:after{content:'';position:absolute;top:8px;bottom:8px;width:5px;background:radial-gradient(circle at 0 5px,#fffaf4 3px,transparent 3.5px) 0 0 / 5px 11px;pointer-events:none}
+.reference35 .campus-shortcut:before{left:-1px}
+.reference35 .campus-shortcut:after{right:-1px;rotate:180deg}
+.reference35 .campus-receipt{position:relative;margin:0 0 14px;padding:11px 11px 14px;border:1px solid #e5cfe6;border-radius:9px;background:#fffbf5;box-shadow:0 3px 0 #eddfeb}
+.reference35 .campus-receipt:before,.reference35 .campus-receipt:after{content:'';position:absolute;inset:0 5px auto;height:5px;background:radial-gradient(circle at 5px -1px,#fffaf4 4px,#e5cfe6 4.6px,transparent 5px) 0 0 / 12px 5px repeat-x;pointer-events:none}
+.reference35 .campus-receipt:after{inset:auto 5px 0;rotate:180deg}
+.reference35 .campus-receipt .j34-day-group{border:0;border-radius:0;background:transparent;margin-bottom:4px}
+.reference35 .campus-receipt .j34-day-heading{background:#faeffb;padding:5px 8px;border-radius:7px}
+.reference35 .campus-receipt .bill-face{background:transparent;border-bottom:1px dashed #e2cee5}
+@media(max-width:370px){.reference35 .campus-ledger-hero>.s33-art{width:130px}.reference35 .campus-ledger-hero .ref35-balance-star{right:104px}.campus-hero-foot{gap:6px}.campus-hero-foot small{font-size:10px}}
+.reference35 .campus-receipt .bill{background:#fffcf6}
+.reference35 .j34-links [data-action="entry"]{display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;padding-inline:10px}
+.reference35 .campus-ledger-hero>.s33-art{bottom:26px}

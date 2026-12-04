@@ -60,7 +60,7 @@ const coverMascotUrl33=URL.createObjectURL(new Blob([
  Uint8Array.from(atob(art33.coverMascot),c=>c.charCodeAt(0))
 ],{type:'image/webp'}));
 function storefront33(){
- return `<div class="p33-splash p33-cover">
+ return `<div class="p33-splash p33-cover p33-campus-cover">
  <header class="p33-cover-brand"><div class="p33-cover-lockup"><i aria-hidden="true"></i><h1>招财喵</h1><i aria-hidden="true"></i></div><p>大学生的记账与攒钱手账</p></header>
  <div class="p33-cover-art" aria-hidden="true">
   ${art33.coverScene.replace('<svg ','<svg class="p33-cover-scene" ')}

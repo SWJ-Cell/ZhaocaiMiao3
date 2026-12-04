@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="424" viewBox="0 0 360 424" fill="none">
+ <defs><clipPath id="campus-cover-glass"><path d="M57 316V166a123 123 0 0 1 246 0v150Z"/></clipPath></defs>
+ <rect x="29" y="43" width="302" height="326" rx="19" fill="#fff3ec" stroke="#76548b" stroke-width="1.5" stroke-dasharray="3 6" stroke-linecap="round"/>
+ <path d="M43 325V169a137 137 0 1 1 274 0v156Z" fill="#ceafea" stroke="#58416d" stroke-width="2.6"/>
+ <g clip-path="url(#campus-cover-glass)"><g transform="translate(54 41) scale(.84 1.03)"><!-- campus-landscape --></g></g>
+ <path d="M57 316V166a123 123 0 0 1 246 0v150Z" stroke="#624279" stroke-width="2.2"/>
+ <g stroke="#65507c" stroke-width="2" stroke-linejoin="round">
+  <path d="M56 147l39 28v124l-39-18Zm248 0-39 28v124l39-18Z" fill="#fcf5ff" fill-opacity=".84"/>
+  <path d="M60 160l30 22v49l-30-16Zm0 65 30 15v45l-30-14Zm239-65-30 22v49l30-16Zm0 65-30 15v45l30-14Z" fill="#d7e7fb" fill-opacity=".82"/>
+  <path d="M42 313h275l15 13v23H28v-23Z" fill="#e2c6f1"/>
+  <path d="M29 327h303" stroke="#9571b5"/>
+ </g>
+ <g stroke="#60417a" stroke-width="1.7" stroke-linejoin="round">
+  <path d="M54 309q-6-3 0-9h73l4 10q-35 6-77-1z" fill="#fce6c7"/>
+  <path d="M59 299q-6-4 0-9h62l3 9q-24 4-65 0z" fill="#d5b5ef"/>
+  <path d="M69 295h43M64 305h57" stroke="#fffafa" stroke-width="2"/>
+  <path d="M279 288h27v22q-2 5-13 5t-14-5zm27 5q15-5 14 3-1 10-14 9" fill="#fff9f0"/>
+  <path d="M286 302q1-4 5-2 2 0 4 3 0 4-5 4-5-1-4-5z" fill="#ffc5d6" stroke="none"/>
+ </g>
+ <path d="M179 6c1 11 4 14 14 18-10 2-14 7-16 16-2-9-6-14-16-17 10-2 15-8 18-17Z" fill="#ffe27b" stroke="#604183" stroke-width="1.8"/>
+ <path d="M26 193l6 11m-13-3 14-5m293 28 11-1m-6-5 1 11" stroke="#bf97dc" stroke-width="2.2" stroke-linecap="round"/>
+</svg>
