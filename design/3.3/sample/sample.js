@@ -123,9 +123,18 @@ function refreshWardrobe33(){
  if(next)next.scrollLeft=left;
  if(focused)app.querySelector('[data-action="'+CSS.escape(focused)+'"]')?.focus({preventScroll:true});
 }
+const catPages33=new Set(['house','wardrobe']);
+function sameNavigationLevel33(current,next){
+ return catPages33.has(current)&&catPages33.has(next);
+}
+const backBefore33=back;
+back=()=>{
+ if(!entry&&active==='wardrobe')draft33=null;
+ backBefore33();
+};
 const baseOnly33=only;
 only=action=>{
- if(!action.startsWith('s33:')){if(active==='wardrobe'&&(action==='back'||action.startsWith('nav:')))draft33=null;baseOnly33(action);return;}
+ if(!action.startsWith('s33:')){if(active==='wardrobe'&&action.startsWith('nav:'))draft33=null;baseOnly33(action);return;}
  const [,verb,id='']=action.split(':'),p=read33(),d=lookDraft33(),wear=sample33Outfits[d.wear];
  const update=(change,celebrate=false)=>{if(save33(change)){refreshWardrobe33();if(celebrate)celebrate33();}};
  if(verb==='pet'){story33.pet++;render(true);celebrate33();}

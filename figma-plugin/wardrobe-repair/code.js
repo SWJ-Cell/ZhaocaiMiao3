@@ -282,15 +282,71 @@ async function replaceCostumeLayers(imageHash) {
   return updated;
 }
 
-figma.showUI(__html__,{width:360,height:205});
+async function repairParentNavigation() {
+  const dataKey = 'zhaocai33pages';
+  const section = await figma.getNodeByIdAsync('53:542');
+  if (section?.type !== 'SECTION') throw Error('请在招财喵 3.3 的原设计文件中运行。');
+  const screens = section.children.filter(node => node.type === 'FRAME');
+  const routeOf = node => node.getSharedPluginData(dataKey, 'screen');
+  const parent = screens.find(node => routeOf(node) === 'profile');
+  if (!parent) throw Error('找不到「我的」画板，返回连线未改动。');
+  const matches = screens.filter(node => {
+    const route = routeOf(node);
+    return /^(wardrobe|house)(-|$)|^ward-/.test(route) &&
+      !/^(house-notebook|ward-note)(-|$)/.test(route);
+  });
+  if (!matches.length) throw Error('找不到衣帽间或小屋画板，返回连线未改动。');
+
+  const configure = async (node, type) => {
+    const arrows = node.reactions.filter(reaction => reaction.trigger.type !== type);
+    const action = {
+      type: 'NODE',
+      navigation: 'NAVIGATE',
+      destinationId: parent.id,
+      preserveScrollPosition: false,
+      transition: { type: 'PUSH', direction: 'RIGHT', matchLayers: false,
+        duration: .27, easing: { type: 'EASE_OUT' } }
+    };
+    await node.setReactionsAsync([...arrows, { trigger: { type }, actions: [action] }]);
+    node.setSharedPluginData(dataKey, type === 'ON_CLICK' ? 'to' : 'drag', 'profile');
+  };
+  let clicks = 0;
+  let drags = 0;
+  for (const frame of matches) {
+    // A nested sheet or notebook may also have a back control. Only the page
+    // header and the frame-level left-edge region belong to this parent link.
+    const head = frame.findOne(node => node.type === 'FRAME' && node.name === 'head');
+    const back = head?.findOne(node => node.name === '‹' ||
+      node.getSharedPluginData(dataKey, 'to') === 'BACK');
+    if (back && 'setReactionsAsync' in back) {
+      await configure(back, 'ON_CLICK');
+      clicks++;
+    }
+    for (const edge of frame.children.filter(node =>
+      node.name.endsWith('RIGHT') && /边缘拖动|拖动 ·/.test(node.name)
+    )) {
+      await configure(edge, 'ON_DRAG');
+      drags++;
+    }
+  }
+  return { screens: matches.length, buttons: clicks, edges: drags, parent: parent.id };
+}
+
+figma.showUI(__html__,{width:380,height:245});
 figma.ui.onmessage=async message=>{
-  if(message.type!=='replace')return;
+  if(message.type!=='replace'&&message.type!=='repair-parent')return;
   try {
+    if(message.type==='repair-parent'){
+      const back=await repairParentNavigation();
+      figma.ui.postMessage({text:'已修复 '+back.buttons+' 个返回按钮、'+back.edges+' 个边缘返回区域，统一返回「我的」。'});
+      return;
+    }
     const image=figma.createImage(new Uint8Array(message.bytes));
     const size=await image.getSizeAsync();
     if(size.width!==1536||size.height!==1024)throw Error('请选择插件附带的六套新装扮.png');
     const result=await repairWardrobe();
     const images=await replaceCostumeLayers(image.hash);
-    figma.ui.postMessage({text:'已写入 '+result.links+' 条交互，替换 '+images+' 处装扮图层。'});
+    const back=await repairParentNavigation();
+    figma.ui.postMessage({text:'已写入 '+result.links+' 条交互，替换 '+images+' 处装扮图层，并修复 '+back.buttons+' 个页面的返回按钮。'});
   }catch(error){figma.ui.postMessage({text:'修复中断：'+error.message});}
 };

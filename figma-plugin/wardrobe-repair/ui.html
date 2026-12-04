@@ -8,11 +8,18 @@
 <label for="sheet">选择随插件提供的「六套新装扮.png」</label>
 <p><input id="sheet" type="file" accept="image/png"></p>
 <button id="replace" disabled>修复交互并替换六套装扮</button>
+<button id="repair-parent">只修复返回上一级</button>
 <p id="status" role="status"></p>
 <script>
   const sheet = document.getElementById('sheet');
   const replace = document.getElementById('replace');
   const status = document.getElementById('status');
+  const parentOnly = document.getElementById('repair-parent');
+  parentOnly.onclick = () => {
+    parentOnly.disabled = true;
+    status.textContent = '正在修复页面返回目标…';
+    parent.postMessage({ pluginMessage: { type: 'repair-parent' } }, '*');
+  };
   sheet.onchange = () => { replace.disabled = !sheet.files.length; };
   replace.onclick = async () => {
     replace.disabled = true;
@@ -23,6 +30,7 @@
   window.onmessage = ({ data }) => {
     if (!data?.pluginMessage) return;
     status.textContent = data.pluginMessage.text;
+    parentOnly.disabled = false;
     replace.disabled = !sheet.files.length;
   };
 </script>

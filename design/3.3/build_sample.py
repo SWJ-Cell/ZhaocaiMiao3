@@ -26,7 +26,7 @@ def build():
     html = html.replace("const rowBills=", "let rowBills=", 1)
     html = html.replace("commit(d=>Object.assign(d,next))", "commit(d=>{delete d.look32;delete d.look33;delete d.tools33;Object.assign(d,next);})", 1)
     html = html.replace("!['splash','guide1','guide2','guide3','setup'].includes(next)", "!intros.includes(next)")
-    html = html.replace("trail.push([old,oldArg,month,day]);", "trail.push([old,oldArg,month,day,$('main')?.scrollTop??0,query,filter,categoryFilter]);")
+    html = html.replace("trail.push([old,oldArg,month,day]);", "if (!sameNavigationLevel33(old,next)) trail.push([old,oldArg,month,day,$('main')?.scrollTop??0,query,filter,categoryFilter]);")
     html = html.replace("const [previous,id,savedMonth,savedDay]=trail.pop()??[tab,'',currentMonth,today];", "const [previous,id,savedMonth,savedDay,scroll=0,q='',f='all',c='']=trail.pop()??[tab,'',currentMonth,today];")
     html = html.replace("active=previous;context=id;month=savedMonth;day=savedDay;opened='';from=-1;render();", "active=previous;context=id;month=savedMonth;day=savedDay;query=q;filter=f;categoryFilter=c;opened='';from=-1;render();$('main').scrollTop=scroll;")
     html = html.replace("</head>", "<style>" + styles + "</style></head>", 1)

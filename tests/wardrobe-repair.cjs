@@ -60,6 +60,33 @@ const assert=require('node:assert/strict');
    assert.equal(await page.locator('.p33-room.lit').count(),0);
    await tap('s33:room:sun');
    assert.equal(await page.locator('.p33-room.lit').count(),1);
+   await tap('back');
+   assert.equal(await page.locator('#app').getAttribute('data-screen'),'profile');
+
+   await tap('nav:planet');
+   await tap('nav:house');
+   await tap('nav:wardrobe');
+   await tap('s33:try:night');
+   assert.equal(await shown('.p33-mirror'),'night');
+   if(isMobile){
+    const pointer=await page.context().newCDPSession(page);
+    await pointer.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:8,y:270}]});
+    for(const x of [30,60,105,145]){
+     await pointer.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:270}]});
+    }
+    await pointer.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await pointer.detach();
+   }else{
+    await page.mouse.move(8,270);
+    await page.mouse.down();
+    await page.mouse.move(145,270,{steps:8});
+    await page.mouse.up();
+   }
+   assert.equal(await page.locator('#app').getAttribute('data-screen'),'planet');
+   await page.locator('main').evaluate(main=>Promise.all(main.getAnimations().map(animation=>animation.finished)));
+   await control('nav:house').press('Enter');
+   await control('nav:wardrobe').press('Enter');
+   assert.equal(await shown('.p33-mirror'),'berry');
    assert.deepEqual(errors,[]);
    await page.close();
   }
